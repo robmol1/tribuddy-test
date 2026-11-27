@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { supabase } from "../supabaseClient"
 import { fetchPublicProfiles } from "../publicProfiles"
-import { Button, Input, StatusText } from "./ui"
+import { Avatar, Button, Input, StatusText } from "./ui"
+import { usePhotoUrls } from "../photos"
 import { useT } from "../i18n/LanguageProvider"
 import ReportDialog from "./ReportDialog"
 import { fetchBlockingMe, fetchMyBlocks } from "../safety"
+import { useSearchParams } from "react-router-dom"
+import { useNotifications } from "../notifications"
 
 export default function EventChatPanel({
   eventId,
@@ -25,6 +28,29 @@ export default function EventChatPanel({
   const [sendFailed, setSendFailed] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
   const [reportTarget, setReportTarget] = useState(null)    // { userId, name, chatMessageId }
+  const photos = usePhotoUrls(matches.map((m) => (m.user1_id === userId ? m.user2_id : m.user1_id)))
+  const photoOf = (m) => photos.get(m.user1_id === userId ? m.user2_id : m.user1_id)
+
+  // ?match=… (bijv. vanuit een melding) opent meteen dat gesprek
+  const [searchParams] = useSearchParams()
+  const matchParam = searchParams.get("match")
+  const appliedParam = useRef(null) // één keer per link, daarna mag je zelf een ander gesprek kiezen
+  useEffect(() => {
+    if (!matchParam || appliedParam.current === searchParams.toString()) return
+    const wanted = matches.find((m) => m.id === matchParam)
+    if (wanted) {
+      setActiveMatch(wanted)
+      appliedParam.current = searchParams.toString()
+    }
+  }, [matchParam, matches, searchParams])
+
+  // Open gesprek = meldingen van dat gesprek gelezen (ook bij nieuwe berichten terwijl het open staat)
+  const notifications = useNotifications()
+  const markMatch = notifications?.markMatch
+  const notificationItems = notifications?.items
+  useEffect(() => {
+    if (activeMatch?.id && markMatch) markMatch(activeMatch.id)
+  }, [activeMatch?.id, markMatch, notificationItems])
 
   // Blokkades in beide richtingen (chat op slot bij een blokkade)
   useEffect(() => {
@@ -253,13 +279,14 @@ useEffect(() => {
               type="button"
               onClick={() => setActiveMatch(m)}
               className={
-                "block w-full rounded-control px-3 py-2 text-left text-sm font-semibold transition " +
+                "flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold transition " +
                 (activeMatch?.id === m.id
                   ? "bg-link-soft text-link"
                   : "text-ink hover:bg-surface")
               }
             >
-              {buddyName(m)}
+              <Avatar url={photoOf(m)} alt="" size="xs" />
+              <span className="min-w-0 truncate">{buddyName(m)}</span>
             </button>
           ))}
         </div>
@@ -273,7 +300,10 @@ useEffect(() => {
           <StatusText>{t("chat.select")}</StatusText>
         ) : (
           <>
-            <h2 className="mb-2 text-lg font-bold">{buddyName(activeMatch)}</h2>
+            <h2 className="mb-2 flex items-center gap-3 text-lg font-bold">
+              <Avatar url={photoOf(activeMatch)} alt="" />
+              {buddyName(activeMatch)}
+            </h2>
 
             <div
               ref={messagesRef}

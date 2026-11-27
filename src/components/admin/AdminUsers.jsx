@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { supabase } from "../../supabaseClient"
-import { Button, Dialog, Field, Input, ListCard, Select, StatusText, Textarea } from "../ui"
+import { Avatar, Badge, Button, Dialog, Field, Input, ListCard, Select, StatusText, Textarea } from "../ui"
 import { useT } from "../../i18n/LanguageProvider"
+import { adminRemovePhoto, usePhotoUrls } from "../../photos"
 
 // Tab Gebruikers (punt 11b). Gegevens via admin_list_users(); acties via admin_*-functies,
 // die zelf is_admin() controleren en in het logboek (admin_actions) schrijven.
@@ -20,10 +21,6 @@ const STATUS_STYLE = {
   hidden: "bg-surface text-ink",
   suspended: "bg-danger/10 text-danger",
   deleted: "bg-danger/10 text-danger",
-}
-
-function Badge({ className = "", children }) {
-  return <span className={`rounded-control px-2 py-0.5 text-xs font-bold ${className}`}>{children}</span>
 }
 
 const nameOf = (u) => `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim()
@@ -132,16 +129,19 @@ export default function AdminUsers({ session }) {
   )
 }
 
-// Popup met details, acties en logboek van één gebruiker
-function UserDialog({ user, isSelf, onClose, onChanged }) {
+// Popup met details, acties en logboek van één gebruiker (ook gebruikt in de tab Matches)
+export function UserDialog({ user, isSelf, onClose, onChanged }) {
   const { t, formatDate } = useT()
   const [actions, setActions] = useState([])
   const [reason, setReason] = useState("")
   const [pending, setPending] = useState(null) // actie die op bevestiging (met reden) wacht
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null) // { tone, text }
+  const [photoVersion, setPhotoVersion] = useState(0)
 
   const userId = user?.id
+  const photos = usePhotoUrls(userId ? [userId] : [], photoVersion)
+  const photoUrl = userId ? photos.get(userId) : null
   const loadActions = useCallback(async () => {
     if (!userId) return
     const { data, error } = await supabase
@@ -173,6 +173,7 @@ function UserDialog({ user, isSelf, onClose, onChanged }) {
     unhide: ["admin_set_hidden", { target: user.id, hidden: false }, false],
     make_admin: ["admin_set_admin", { target: user.id, make_admin: true }, false],
     revoke_admin: ["admin_set_admin", { target: user.id, make_admin: false }, false],
+    remove_photo: [null, null, true], // via adminRemovePhoto (database + bestand in de opslag)
   }
 
   const available = [
@@ -183,6 +184,7 @@ function UserDialog({ user, isSelf, onClose, onChanged }) {
     user.is_hidden && "unhide",
     !user.is_admin && "make_admin",
     user.is_admin && !isSelf && "revoke_admin",
+    photoUrl && "remove_photo",
   ].filter(Boolean)
 
   const runAction = async () => {
@@ -193,7 +195,11 @@ function UserDialog({ user, isSelf, onClose, onChanged }) {
     }
     setBusy(true)
     setMessage(null)
-    const { error } = await supabase.rpc(fn, { ...params, reason: reason.trim() || null })
+    const { error } =
+      pending === "remove_photo"
+        ? await adminRemovePhoto(user.id, reason.trim() || null)
+        : await supabase.rpc(fn, { ...params, reason: reason.trim() || null })
+    if (pending === "remove_photo" && !error) setPhotoVersion((v) => v + 1)
     setBusy(false)
     if (error) {
       console.error("[ADMIN] action failed", error)
@@ -226,6 +232,7 @@ function UserDialog({ user, isSelf, onClose, onChanged }) {
       onClose={onClose}
     >
       <div className="space-y-5">
+        <Avatar url={photoUrl} size="lg" alt={t("profile.photo")} />
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           {rows.map(([label, value]) => (
             <div key={label}>

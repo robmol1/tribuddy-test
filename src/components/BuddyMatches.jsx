@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 import { supabase } from "../supabaseClient"
 import { fetchPublicProfiles } from "../publicProfiles"
-import { EmptyState, ListCard, StatusText } from "./ui"
+import { Avatar, EmptyState, ListCard, StatusText } from "./ui"
+import { usePhotoUrls } from "../photos"
 import { useT } from "../i18n/LanguageProvider"
 import { useMasterData } from "../masterData"
 import { buddyIdOf, matchesByBuddy } from "../matches"
@@ -16,6 +17,7 @@ export default function BuddyMatches({ eventId, session, joined }) {
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
+  const photos = usePhotoUrls(matches.map((m) => buddyIdOf(m, currentUserId)))
 
   useEffect(() => {
     // Niet deelgenomen → niets laden
@@ -117,8 +119,9 @@ export default function BuddyMatches({ eventId, session, joined }) {
         return (
           <ListCard
             key={m.id}
+            leading={<Avatar url={photos.get(buddyIdOf(m, currentUserId))} alt="" />}
             title={name}
-            meta={t("buddies.meta", { level: label("levels", buddy.experience_level), country: buddy.country_code })}
+            meta={t("buddies.meta", { level: label("levels", buddy.experience_level), country: label("countries", buddy.country_code) })}
           >
             <MatchActions
               match={m}

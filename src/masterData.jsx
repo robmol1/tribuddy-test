@@ -11,6 +11,8 @@ export const MASTER_TABLES = {
   reportReasons: "report_reasons",
   levels: "experience_levels",
   genders: "genders",
+  countries: "countries",
+  contactTopics: "contact_topics",
 }
 
 // Geslacht "niet opgegeven": wel te kiezen in je profiel, niet als filter of zichtbaar-voor

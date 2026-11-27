@@ -1,20 +1,14 @@
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../supabaseClient'
 import { Link } from "react-router-dom"
-import { Button, Card, Checkbox, EmptyState, Field, Input, PageContainer, Select, StatusText } from './ui'
+import { Badge, Button, Card, Checkbox, EmptyState, Field, Input, PageContainer, Select, StatusText } from './ui'
 import { useT } from '../i18n/LanguageProvider'
 import { EVENT_CATEGORIES_SELECT, distanceGroups as buildDistanceGroups, eventCategories } from '../distanceCategories'
 import { useMasterData } from '../masterData'
 import DistanceChips from './DistanceChips'
+import { eventLocation, todayKey } from '../events'
 
-// Vandaag als "YYYY-MM-DD" in lokale tijd (vandaag telt als komend)
-function todayKey() {
-  const d = new Date()
-  const pad = (n) => String(n).padStart(2, "0")
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
-const NO_FILTERS = { from: "", to: "", showPast: false, location: "", distance: "" }
+const NO_FILTERS = { from: "", to: "", showPast: false, country: "", city: "", distance: "" }
 
 export default function EventsList() {
   const { t, formatDate } = useT()
@@ -29,11 +23,11 @@ export default function EventsList() {
     const fetchEvents = async () => {
       setLoading(true)
 
-      // Alleen gepubliceerde, zichtbare events (met afstandscategorieën); filteren gebeurt hieronder
+      // Gepubliceerde en geannuleerde, zichtbare events (met afstandscategorieën); filteren gebeurt hieronder
       const { data, error } = await supabase
         .from('events')
         .select(`*, ${EVENT_CATEGORIES_SELECT}`)
-        .eq('status', 'published')
+        .in('status', ['published', 'cancelled'])
         .eq('is_visible', true)
         .order('event_date', { ascending: true })
 
@@ -53,21 +47,27 @@ export default function EventsList() {
 
   const visibleEvents = useMemo(() => {
     const today = todayKey()
-    const location = filters.location.trim().toLowerCase()
+    const city = filters.city.trim().toLowerCase()
 
     return events.filter((ev) => {
       const date = String(ev.event_date ?? "").slice(0, 10)
       if (!filters.showPast && date < today) return false
       if (filters.from && date < filters.from) return false
       if (filters.to && date > filters.to) return false
-      if (
-        location &&
-        !`${ev.city ?? ""} ${ev.country ?? ""}`.toLowerCase().includes(location)
-      ) return false
+      if (filters.country && ev.country !== filters.country) return false
+      if (city && !String(ev.city ?? "").toLowerCase().includes(city)) return false
       if (filters.distance && !eventCategories(ev).includes(filters.distance)) return false
       return true
     })
   }, [events, filters])
+
+  // Alleen landen waarin wedstrijden zijn, op naam
+  const countryOptions = useMemo(
+    () =>
+      [...new Set(events.map((ev) => ev.country).filter(Boolean))]
+        .sort((a, b) => label('countries', a).localeCompare(label('countries', b))),
+    [events, label]
+  )
 
   const setFilter = (key) => (e) =>
     setFilters((prev) => ({
@@ -88,19 +88,27 @@ export default function EventsList() {
         <>
           {/* Filters */}
           <Card variant="muted" className="space-y-4 p-4">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <Field label={t('events.filterFrom')}>
                 <Input type="date" value={filters.from} max={filters.to || undefined} onChange={setFilter('from')} />
               </Field>
               <Field label={t('events.filterTo')}>
                 <Input type="date" value={filters.to} min={filters.from || undefined} onChange={setFilter('to')} />
               </Field>
-              <Field label={t('events.filterLocation')}>
+              <Field label={t('events.filterCountry')}>
+                <Select value={filters.country} onChange={setFilter('country')}>
+                  <option value="">{t('events.filterAll')}</option>
+                  {countryOptions.map((code) => (
+                    <option key={code} value={code}>{label('countries', code)}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t('events.filterCity')}>
                 <Input
                   type="search"
-                  value={filters.location}
-                  onChange={setFilter('location')}
-                  placeholder={t('events.filterLocationPlaceholder')}
+                  value={filters.city}
+                  onChange={setFilter('city')}
+                  placeholder={t('events.filterCityPlaceholder')}
                 />
               </Field>
               <Field label={t('events.filterDistance')}>
@@ -142,12 +150,18 @@ export default function EventsList() {
                     to={`/events/${ev.id}`}
                     className="block p-5 transition hover:-translate-y-0.5 hover:border-link"
                   >
-                    <p className="text-xs font-extrabold uppercase tracking-widest text-link">
-                      {formatDate(ev.event_date)}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-extrabold uppercase tracking-widest text-link">
+                        {formatDate(ev.event_date)}
+                      </p>
+                      {ev.status === 'cancelled' && (
+                        <Badge className="bg-danger/10 text-danger">{t('events.cancelled')}</Badge>
+                      )}
+                    </div>
                     <h2 className="mt-1 text-lg font-bold">{ev.name}</h2>
                     <p className="mt-1 text-sm text-muted">
-                      {ev.city}, {ev.country} · {t('events.organizer', { name: ev.organizer })}
+                      {[eventLocation(ev, label), ev.organizer && t('events.organizer', { name: ev.organizer })]
+                        .filter(Boolean).join(' · ')}
                     </p>
                     <DistanceChips event={ev} className="mt-3" />
                   </Card>

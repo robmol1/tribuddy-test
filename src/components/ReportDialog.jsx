@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { Button, Checkbox, Dialog, Field, Select, StatusText, Textarea } from "./ui"
 import { useT } from "../i18n/LanguageProvider"
 import { blockUser, submitReport } from "../safety"
@@ -16,6 +16,7 @@ export default function ReportDialog({ target, reporterId, onClose, alreadyBlock
   const [alsoBlock, setAlsoBlock] = useState(false)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null) // "sent" | "sentBlocked" | "sentBlockFailed" | "failed"
+  const formId = useId() // de Melden-knop in de kopregel hoort bij dit formulier
 
   // Bij openen: formulier leegmaken
   useEffect(() => {
@@ -65,7 +66,20 @@ export default function ReportDialog({ target, reporterId, onClose, alreadyBlock
     : t("report.titleProfile", { name: target?.name ?? "" })
 
   return (
-    <Dialog open={!!target} title={title} closeLabel={t("report.close")} onClose={onClose}>
+    <Dialog
+      open={!!target}
+      title={title}
+      closeLabel={t("report.close")}
+      onClose={onClose}
+      actions={
+        !sent && (
+          <Button type="submit" form={formId} size="sm" variant="danger" disabled={busy || !reason}>
+            {busy ? t("report.sending") : t("report.submit")}
+          </Button>
+        )
+      }
+      notice={result === "failed" && <StatusText tone="danger">{t("report.failed")}</StatusText>}
+    >
       {sent ? (
         <div className="space-y-4">
           <StatusText tone="success">
@@ -75,10 +89,9 @@ export default function ReportDialog({ target, reporterId, onClose, alreadyBlock
           {result === "sentBlockFailed" && (
             <StatusText tone="danger">{t("report.blockFailed", { name })}</StatusText>
           )}
-          <Button variant="outline" onClick={onClose}>{t("report.close")}</Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form id={formId} onSubmit={handleSubmit} className="space-y-4">
           <p className="text-sm text-muted">{t("report.intro")}</p>
 
           <Field label={t("report.reason")}>
@@ -109,17 +122,6 @@ export default function ReportDialog({ target, reporterId, onClose, alreadyBlock
               <p className="text-xs text-muted">{t("safety.blockText", { name })}</p>
             </div>
           )}
-
-          {result === "failed" && <StatusText tone="danger">{t("report.failed")}</StatusText>}
-
-          <div className="flex flex-wrap justify-end gap-3">
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
-              {t("match.cancel")}
-            </Button>
-            <Button type="submit" variant="danger" disabled={busy || !reason}>
-              {busy ? t("report.sending") : t("report.submit")}
-            </Button>
-          </div>
         </form>
       )}
     </Dialog>

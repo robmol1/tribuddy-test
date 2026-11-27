@@ -43,10 +43,11 @@ export default function ConfirmDialog({
         {children && <div className="mt-2 text-sm text-muted">{children}</div>}
 
         <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <Button variant="outline" onClick={onCancel} disabled={busy}>
+          {/* type="button": ook binnen een formulier mag dit venster het formulier niet versturen */}
+          <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant="danger" onClick={onConfirm} disabled={busy}>
+          <Button type="button" variant="danger" onClick={onConfirm} disabled={busy}>
             {confirmLabel}
           </Button>
         </div>

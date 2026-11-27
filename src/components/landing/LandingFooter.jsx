@@ -4,7 +4,8 @@ import { useT } from "../../i18n/LanguageProvider"
 
 const LINK_CLASS = "text-[11px] font-semibold text-muted hover:text-ink sm:text-xs"
 
-export default function LandingFooter() {
+// anchors: false op andere pagina's dan de landingspagina (bijv. /help)
+export default function LandingFooter({ anchors = true }) {
   const { t } = useT()
 
   return (
@@ -16,8 +17,9 @@ export default function LandingFooter() {
         {t("landing.footer.tagline")}
       </p>
       <div className="flex gap-3 sm:gap-[18px]">
-        <a href="#kalender" className={LINK_CLASS}>{t("landing.nav.calendar")}</a>
-        <a href="#startersgids" className={LINK_CLASS}>{t("landing.nav.guide")}</a>
+        {anchors && <a href="#kalender" className={LINK_CLASS}>{t("landing.nav.calendar")}</a>}
+        {anchors && <a href="#startersgids" className={LINK_CLASS}>{t("landing.nav.guide")}</a>}
+        <Link to="/help" className={LINK_CLASS}>{t("nav.help")}</Link>
         <Link to="/login" className={LINK_CLASS}>{t("landing.nav.login")}</Link>
       </div>
     </footer>

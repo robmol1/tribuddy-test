@@ -12,6 +12,8 @@ const ADMIN_TABLES = [
   { key: "reportReasons" },
   { key: "levels" },
   { key: "genders" },
+  { key: "countries", codeHint: "admin.md.codeHintCountry" },
+  { key: "contactTopics" },
 ]
 
 const EMPTY_NEW = { code: "", label_nl: "", label_en: "", sort_order: 0, is_active: true, group_code: "" }

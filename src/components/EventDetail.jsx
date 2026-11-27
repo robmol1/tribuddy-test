@@ -1,23 +1,15 @@
 import { useEffect, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useParams, useSearchParams } from "react-router-dom"
 import { supabase } from "../supabaseClient"
 import EventParticipants from "./EventParticipants"
 import BuddyMatches from "./BuddyMatches"
 import EventChatPanel from "./EventChatPanel"
 import DistanceChips from "./DistanceChips"
 import { EVENT_CATEGORIES_SELECT } from "../distanceCategories"
-import { Button, Card, Checkbox, EmptyState, PageContainer, StatusText, Tabs } from "./ui"
+import { Badge, Button, Card, Checkbox, EmptyState, PageContainer, StatusText, Tabs } from "./ui"
 import { useT } from "../i18n/LanguageProvider"
-
-// Alleen http(s)-links toestaan; bijvoorbeeld javascript: wordt geweigerd.
-function safeWebsite(value) {
-  try {
-    const url = new URL(value)
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null
-  } catch {
-    return null
-  }
-}
+import { useMasterData } from "../masterData"
+import { eventLocation, safeWebsite } from "../events"
 
 // TODO: BuddyMatches component komt later → alvast voorbereiden
 // import BuddyMatches from "./BuddyMatches"
@@ -25,6 +17,7 @@ function safeWebsite(value) {
 export default function EventDetail({ session }) {
   const { id } = useParams()
   const { t, formatDate } = useT()
+  const { label } = useMasterData()
 
   const [event, setEvent] = useState(null)
   const [joinMessage, setJoinMessage] = useState(null)
@@ -33,6 +26,13 @@ export default function EventDetail({ session }) {
   const [buddyEnabled, setBuddyEnabled] = useState(false)
   const [activeTab, setActiveTab] = useState("participants")
   const [participantsVersion, setParticipantsVersion] = useState(0)
+
+  // ?tab=buddies|chat (bijv. vanuit een melding) opent meteen die tab
+  const [searchParams] = useSearchParams()
+  const tabParam = searchParams.get("tab")
+  useEffect(() => {
+    if (["participants", "buddies", "chat"].includes(tabParam)) setActiveTab(tabParam)
+  }, [tabParam, searchParams])
 
   const handleJoin = async () => {
     setJoinMessage(null)
@@ -156,16 +156,21 @@ const handleBuddyToggle = async (e) => {
 
   const details = [
     [t("event.date"), formatDate(event.event_date, { dateStyle: "long" })],
-    [t("event.location"), `${event.city}, ${event.country}`],
-    [t("event.organizer"), event.organizer],
-    [t("event.distance"), event.distance],
+    [t("event.location"), eventLocation(event, label) || "—"],
+    [t("event.organizer"), event.organizer || "—"],
+    [t("event.distance"), event.distance || "—"],
   ]
+
+  const cancelled = event.status === "cancelled"
 
   return (
     <PageContainer>
       {backLink}
       <Card className="space-y-5">
-        <h1 className="text-3xl font-extrabold tracking-tight">{event.name}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-extrabold tracking-tight">{event.name}</h1>
+          {cancelled && <Badge className="bg-danger/10 text-danger">{t("events.cancelled")}</Badge>}
+        </div>
 
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           {details.map(([label, value]) => (
@@ -184,13 +189,17 @@ const handleBuddyToggle = async (e) => {
           </Button>
         )}
 
-        {/* Join / Leave + buddy toggle */}
+        {/* Join / Leave + buddy toggle. Geannuleerd: niet meer aanmelden, afmelden mag wel. */}
         <div className="flex flex-wrap items-center gap-4 border-t border-line pt-5">
-          <Button variant={joined ? "outline" : "primary"} onClick={handleJoin}>
-            {joined ? t("event.leave") : t("event.join")}
-          </Button>
+          {cancelled && <StatusText tone="danger">{t("event.cancelledNotice")}</StatusText>}
 
-          {joined && (
+          {(!cancelled || joined) && (
+            <Button variant={joined ? "outline" : "primary"} onClick={handleJoin}>
+              {joined ? t("event.leave") : t("event.join")}
+            </Button>
+          )}
+
+          {joined && !cancelled && (
             <Checkbox
               label={t("event.buddyToggle")}
               checked={buddyEnabled}

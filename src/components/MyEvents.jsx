@@ -1,23 +1,15 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { supabase } from "../supabaseClient"
-import { Button, Card, Checkbox, EmptyState, StatusText } from "./ui"
+import { Badge, Button, Card, Checkbox, EmptyState, StatusText } from "./ui"
 import { useT } from "../i18n/LanguageProvider"
-
-// Vandaag als "YYYY-MM-DD" in lokale tijd (vandaag telt als komend)
-function todayKey() {
-  const d = new Date()
-  const pad = (n) => String(n).padStart(2, "0")
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
-function isPast(eventDate) {
-  return String(eventDate ?? "").slice(0, 10) < todayKey()
-}
+import { useMasterData } from "../masterData"
+import { eventLocation, isPast } from "../events"
 
 // Overzicht van de wedstrijden waaraan de gebruiker meedoet, met buddy-schakelaar per wedstrijd
 export default function MyEvents({ session }) {
   const { t, formatDate } = useT()
+  const { label } = useMasterData()
   const userId = session?.user?.id
 
   const [items, setItems] = useState([]) // [{ event, buddyEnabled }]
@@ -54,7 +46,7 @@ export default function MyEvents({ session }) {
       // 2. Bijbehorende wedstrijden
       const { data: events, error: eventsError } = await supabase
         .from("events")
-        .select("id, name, city, country, event_date")
+        .select("id, name, city, country, event_date, status")
         .in("id", joins.map((j) => j.event_id))
         .order("event_date", { ascending: true })
 
@@ -119,16 +111,19 @@ export default function MyEvents({ session }) {
     <li key={event.id}>
       <Card className="p-5">
         <Link to={`/events/${event.id}`} className="block transition hover:text-link">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-link">
-            {formatDate(event.event_date)}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-link">
+              {formatDate(event.event_date)}
+            </p>
+            {event.status === "cancelled" && (
+              <Badge className="bg-danger/10 text-danger">{t("events.cancelled")}</Badge>
+            )}
+          </div>
           <h3 className="mt-1 text-lg font-bold">{event.name}</h3>
-          <p className="mt-1 text-sm text-muted">
-            {event.city}, {event.country}
-          </p>
+          <p className="mt-1 text-sm text-muted">{eventLocation(event, label)}</p>
         </Link>
 
-        {showToggle && (
+        {showToggle && event.status !== "cancelled" && (
           <Checkbox
             className="mt-4 border-t border-line pt-4"
             label={t("event.buddyToggle")}

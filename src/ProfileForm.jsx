@@ -5,6 +5,7 @@ import {
 } from './components/ui'
 import { useT } from './i18n/LanguageProvider'
 import BlockedUsers from './components/BlockedUsers'
+import ProfilePhoto from './components/ProfilePhoto'
 import LanguageStickers from './components/LanguageSticker'
 import { fetchUserLanguages, saveMyLanguages } from './languages'
 import { GENDER_UNSPECIFIED, useMasterData } from './masterData'
@@ -70,6 +71,7 @@ export default function ProfileForm({ session, profileDirty, setProfileDirty }) 
   const genderPrefSupported = supportedFields.has('buddy_gender_pref')
   const allLanguages = active('languages').map((l) => l.code) // leeg = tabel nog niet geladen
   const genders = active('genders')
+  const countries = active('countries')
   const realGenders = genders.filter((g) => g.code !== GENDER_UNSPECIFIED) // voor filter-achtige keuzes
   const [myLanguages, setMyLanguages] = useState([])
   const [form, setForm] = useState(EMPTY_FORM)
@@ -255,8 +257,17 @@ export default function ProfileForm({ session, profileDirty, setProfileDirty }) 
             <Input {...text('location')} />
           </Field>
 
-          <Field label={t('profile.countryCode')}>
-            <Input {...text('country_code')} required />
+          <Field label={t('profile.country')}>
+            <Select {...text('country_code')} required>
+              <option value="">{t('profile.chooseCountry')}</option>
+              {/* Een inactief land dat je al had, blijft zichtbaar */}
+              {form.country_code && !countries.some((c) => c.code === form.country_code) && (
+                <option value={form.country_code}>{label('countries', form.country_code)}</option>
+              )}
+              {countries.map((c) => (
+                <option key={c.code} value={c.code}>{label('countries', c.code)}</option>
+              ))}
+            </Select>
           </Field>
           {allLanguages.length > 0 && (
             <div className="space-y-2">
@@ -284,9 +295,7 @@ export default function ProfileForm({ session, profileDirty, setProfileDirty }) 
             <Textarea {...text('bio')} rows={4} />
           </Field>
 
-          <Field label={t('profile.photo')}>
-            <Input disabled placeholder={t('profile.photoLater')} />
-          </Field>
+          <ProfilePhoto userId={session?.user?.id} />
         </Section>
 
         <Section title={t('profile.sectionSport')}>

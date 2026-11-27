@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import {
   Button, Card, Field, Input, Select, Textarea, Checkbox, Tabs,
-  StatusText, EmptyState, PageContainer, Logo, TopBar, TopBarLink, LanguageSwitch,
+  StatusText, EmptyState, PageContainer, Logo, TopBar, TopBarLink, LanguageSwitch, Dialog,
 } from "./ui"
 import { useT } from "../i18n/LanguageProvider"
 
@@ -60,6 +60,8 @@ function Section({ title, children }) {
 
 export default function UiShowcase() {
   const [tab, setTab] = useState("participants")
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogSaved, setDialogSaved] = useState(false)
   const { t, lang, formatDate } = useT()
 
   return (
@@ -187,6 +189,73 @@ export default function UiShowcase() {
         <StatusText>Info: wijzigingen worden automatisch bewaard.</StatusText>
         <StatusText tone="success">Profiel opgeslagen!</StatusText>
         <StatusText tone="danger">Wijzigingen zijn pas actief na opslaan.</StatusText>
+      </Section>
+
+      <Section title="Popup (standaard)">
+        <Card className="space-y-3">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            <li>De kopregel (titel en ✕) blijft bovenaan staan bij scrollen.</li>
+            <li>
+              De hoofdactie (Opslaan, Melden …) staat in de kopregel, naast het kruisje:{" "}
+              <code>actions</code>. Bij een formulier: <code>{'<Button type="submit" form={formId}>'}</code>.
+            </li>
+            <li>Geen Annuleren of Sluiten onderaan: dat doet het kruisje.</li>
+            <li>
+              Onderaan alleen acties die je niet per ongeluk wilt raken, zoals Verwijderen of Verbinding
+              verbreken.
+            </li>
+            <li>
+              Meldingen (fout of gelukt) onder de kopregel: <code>notice</code>, zodat ze ook na scrollen
+              zichtbaar zijn.
+            </li>
+          </ul>
+          <p className="text-xs text-muted">
+            Component: <code>src/components/ui/Dialog.jsx</code>. Bevestigen van een onomkeerbare actie gaat via{" "}
+            <code>ConfirmDialog</code>.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setDialogSaved(false)
+              setDialogOpen(true)
+            }}
+          >
+            Voorbeeld openen
+          </Button>
+        </Card>
+
+        <Dialog
+          open={dialogOpen}
+          title="Voorbeeld bewerken"
+          closeLabel="Sluiten"
+          onClose={() => setDialogOpen(false)}
+          actions={
+            <Button type="submit" form="showcase-dialog-form" size="sm">
+              Opslaan
+            </Button>
+          }
+          notice={dialogSaved && <StatusText tone="success">Opgeslagen.</StatusText>}
+        >
+          <form
+            id="showcase-dialog-form"
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setDialogSaved(true)
+            }}
+          >
+            <Field label="Naam">
+              <Input defaultValue="Voorbeeld" />
+            </Field>
+            <Field label="Lange tekst om te scrollen">
+              <Textarea rows={16} defaultValue={"Scroll naar beneden: de kopregel blijft staan.\n".repeat(12)} />
+            </Field>
+            <div className="border-t border-line pt-4">
+              <Button type="button" variant="link">Verwijderen</Button>
+            </div>
+          </form>
+        </Dialog>
       </Section>
 
       <Section title="Lege staat">

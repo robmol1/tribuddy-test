@@ -51,3 +51,12 @@ export function ShieldIcon(props) {
     </Icon>
   )
 }
+
+export function BellIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </Icon>
+  )
+}

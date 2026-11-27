@@ -6,6 +6,10 @@ import ProfileForm from "../ProfileForm"
 import Home from "../Home"
 import UiShowcase from "./UiShowcase"
 import AdminPage from "./admin/AdminPage"
+import HelpPage from "./HelpPage"
+import NotificationBell from "./NotificationBell"
+import { NotificationsProvider } from "../notifications"
+import AppFooter from "./AppFooter"
 import { useEffect, useState } from "react"
 import {
   Button, TopBar, TopBarLink, BottomNav, BottomNavLink, LanguageSwitch,
@@ -44,11 +48,12 @@ export default function Dashboard({ session }) {
 
   // Router staat in app.jsx
   return (
-    <>
+    <NotificationsProvider userId={session?.user?.id}>
       {/* ⭐ Topbar (links op desktop) */}
       <TopBar
         actions={
           <>
+            <NotificationBell />
             <LanguageSwitch />
             <Button variant="outline" size="sm" onClick={handleLogout}>
               {t("nav.logout")}
@@ -59,6 +64,7 @@ export default function Dashboard({ session }) {
         <TopBarLink to="/" end>{t("nav.home")}</TopBarLink>
         <TopBarLink to="/events">{t("nav.events")}</TopBarLink>
         <TopBarLink to="/profile">{t("nav.profile")}</TopBarLink>
+        <TopBarLink to="/help">{t("nav.help")}</TopBarLink>
         {isAdmin && <TopBarLink to="/admin">{t("nav.admin")}</TopBarLink>}
       </TopBar>
 
@@ -85,6 +91,7 @@ export default function Dashboard({ session }) {
           <Route path="/events" element={<EventsList session={session} />} />
           <Route path="/events/:id" element={<EventDetail session={session} />} />
           <Route path="/ui" element={<UiShowcase />} />
+          <Route path="/help" element={<HelpPage session={session} />} />
           <Route
             path="/admin"
             element={isAdmin === null ? null : isAdmin ? <AdminPage session={session} /> : <Navigate to="/" replace />}
@@ -92,6 +99,7 @@ export default function Dashboard({ session }) {
           {/* Al ingelogd → login niet nodig */}
           <Route path="/login" element={<Navigate to="/" replace />} />
         </Routes>
+        <AppFooter />
       </main>
 
       {/* ⭐ Tabbalk (alleen mobiel) */}
@@ -101,6 +109,6 @@ export default function Dashboard({ session }) {
         <BottomNavLink to="/profile" icon={<UserIcon />}>{t("nav.profile")}</BottomNavLink>
         {isAdmin && <BottomNavLink to="/admin" icon={<ShieldIcon />}>{t("nav.admin")}</BottomNavLink>}
       </BottomNav>
-    </>
+    </NotificationsProvider>
   )
 }

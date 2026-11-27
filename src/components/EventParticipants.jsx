@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react"
 import { supabase } from "../supabaseClient"
 import { fetchPublicProfiles } from "../publicProfiles"
 import {
-  Button, Card, Checkbox, ConfirmDialog, Dialog, EmptyState, Field, ListCard, Select, StatusText, UserIcon,
+  Avatar, Button, Card, Checkbox, ConfirmDialog, Dialog, EmptyState, Field, ListCard, Select, StatusText, UserIcon,
 } from "./ui"
+import { usePhotoUrls } from "../photos"
 import ReportDialog from "./ReportDialog"
 import { blockUser, fetchBlockingMe, fetchMyBlocks, unblockUser } from "../safety"
 import { useT } from "../i18n/LanguageProvider"
@@ -58,6 +59,7 @@ export default function EventParticipants({ eventId, session, joined }) {
   const [confirmBlock, setConfirmBlock] = useState(false)
   const [blockBusy, setBlockBusy] = useState(false)
   const [reportTarget, setReportTarget] = useState(null)    // { userId, name }
+  const photos = usePhotoUrls(participants.map((p) => p.user_id))
 
   /* --------------------------------------------------
      Load deelnemers + matches
@@ -384,6 +386,7 @@ export default function EventParticipants({ eventId, session, joined }) {
       {visibleParticipants.map((p) => (
         <ListCard
           key={p.user_id}
+          leading={<Avatar url={photos.get(p.user_id)} alt="" />}
           title={
             <button
               type="button"
@@ -393,7 +396,7 @@ export default function EventParticipants({ eventId, session, joined }) {
               {nameOf(p)}
             </button>
           }
-          meta={`${label("levels", p.users.experience_level)} — ${p.users.country_code ?? ""}`}
+          meta={`${label("levels", p.users.experience_level)} — ${label("countries", p.users.country_code)}`}
         >
           {renderActions(p)}
         </ListCard>
@@ -410,6 +413,8 @@ export default function EventParticipants({ eventId, session, joined }) {
           <>
             <ParticipantProfile
               profile={openParticipant.users}
+              photoUrl={photos.get(openParticipant.user_id)}
+              name={nameOf(openParticipant)}
               actions={renderActions(openParticipant)}
               footer={renderSafetyActions(openParticipant)}
             />

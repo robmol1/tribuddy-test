@@ -10,7 +10,8 @@ const ANCHORS = [
   ["#startersgids", "landing.nav.guide"],
 ]
 
-export default function LandingTopBar() {
+// anchors: false op andere pagina's dan de landingspagina (bijv. /help), waar de ankers niet bestaan
+export default function LandingTopBar({ anchors = true }) {
   const { t } = useT()
 
   return (
@@ -22,7 +23,7 @@ export default function LandingTopBar() {
 
         {/* Ankerlinks — verborgen op mobiel, zoals in preview v3 */}
         <nav className="ml-auto hidden items-center gap-[clamp(13px,2.3vw,30px)] md:flex">
-          {ANCHORS.map(([href, key]) => (
+          {anchors && ANCHORS.map(([href, key]) => (
             <a
               key={href}
               href={href}
@@ -31,6 +32,9 @@ export default function LandingTopBar() {
               {t(key)}
             </a>
           ))}
+          <Link to="/help" className="whitespace-nowrap text-xs font-bold text-muted transition hover:text-action">
+            {t("nav.help")}
+          </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-2.5 sm:gap-4 md:ml-0">

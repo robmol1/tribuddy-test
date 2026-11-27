@@ -1,12 +1,18 @@
 import { useState } from "react"
-import { EmptyState, PageContainer, Tabs } from "../ui"
+import { PageContainer, Tabs } from "../ui"
 import { useT } from "../../i18n/LanguageProvider"
 import MasterDataAdmin from "./MasterDataAdmin"
 import AdminUsers from "./AdminUsers"
+import AdminEvents from "./AdminEvents"
+import AdminMatches from "./AdminMatches"
+import AdminReports from "./AdminReports"
+import AdminContact from "./AdminContact"
+import AdminFaq from "./AdminFaq"
+import AdminInsights from "./AdminInsights"
 
-// Beheerpaneel (punt 11). Alleen bereikbaar voor beheerders (zie Dashboard);
+// Beheerpaneel (punt 11, met Contact en FAQ uit punt 12). Alleen bereikbaar voor beheerders (zie Dashboard);
 // de echte beveiliging zit in de database (is_admin() in de toegangsregels en beheerfuncties).
-const TABS = ["users", "events", "matches", "reports", "masterdata"]
+const TABS = ["users", "events", "matches", "reports", "contact", "faq", "insights", "masterdata"]
 
 export default function AdminPage({ session }) {
   const { t } = useT()
@@ -25,8 +31,13 @@ export default function AdminPage({ session }) {
       </div>
 
       {tab === "users" && <AdminUsers session={session} />}
+      {tab === "events" && <AdminEvents />}
+      {tab === "matches" && <AdminMatches session={session} />}
+      {tab === "reports" && <AdminReports session={session} />}
+      {tab === "contact" && <AdminContact />}
+      {tab === "faq" && <AdminFaq />}
+      {tab === "insights" && <AdminInsights />}
       {tab === "masterdata" && <MasterDataAdmin />}
-      {tab !== "users" && tab !== "masterdata" && <EmptyState title={t("admin.comingSoon")} />}
     </PageContainer>
   )
 }

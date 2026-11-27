@@ -4,6 +4,10 @@ import { supabase } from "./supabaseClient"
 import Dashboard from "./components/Dashboard"
 import Login from "./components/Login"
 import LandingPage from "./components/landing/LandingPage"
+import LandingTopBar from "./components/landing/LandingTopBar"
+import LandingFooter from "./components/landing/LandingFooter"
+import HelpPage from "./components/HelpPage"
+import ScrollToTop from "./components/ScrollToTop"
 import DeletedAccount from "./components/DeletedAccount"
 import { MasterDataProvider } from "./masterData"
 
@@ -62,6 +66,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       {session ? (
         // Ingelogd → dashboard + session object
         <MasterDataProvider>
@@ -72,6 +77,16 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
+          <Route
+            path="/help"
+            element={
+              <>
+                <LandingTopBar anchors={false} />
+                <main><HelpPage session={null} /></main>
+                <LandingFooter anchors={false} />
+              </>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}

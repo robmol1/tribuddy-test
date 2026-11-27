@@ -2,7 +2,7 @@
 
 > **Dit bestand is leidend.** Omgezet op 2026-11-20 uit `Stappen_plan_wat_moet_er_in_zitten.docx`. Dat Word-bestand blijft ongewijzigd staan als origineel.
 >
-> **Stand van de status:** 2026-11-20
+> **Stand van de status:** 2026-11-27
 
 **Legenda status**
 
@@ -20,7 +20,7 @@ Onderstaande volgorde is ook een logische bouwvolgorde. Privacy en beveiliging n
 | Volgorde | Functie | Wat moet er minimaal in? | Status |
 |---|---|---|---|
 | 1 | Registreren en inloggen | Aanmelden via e-mail met verificatie; inloggen, uitloggen en dubbele accounts op hetzelfde e-mailadres voorkomen. Kies één loginmethode. | ✅ Inloggen met een e-mail-link (Supabase) |
-| 2 | Profiel aanmaken en wijzigen | Weergavenaam, woonplaats/regio, talen, ervaringsniveau en voorkeursafstand. Foto en korte bio optioneel. | 🟡 Alles behalve de foto |
+| 2 | Profiel aanmaken en wijzigen | Weergavenaam, woonplaats/regio, talen, ervaringsniveau en voorkeursafstand. Foto en korte bio optioneel. | ✅ Klaar 2026-11-27, inclusief de profielfoto (eigen uitsnede, zichtbaarheid volgt het profiel) |
 | 3 | Aangeven waarvoor je een buddy zoekt | Samen trainen, reizen of verblijf delen. Eenvoudige voorkeuren voor taal en geslacht. | ✅ Klaar 2026-11-20: talen als vaste lijst (een of meer kiezen), filter "Alleen wie een taal met mij deelt" en voorkeur voor het geslacht van je buddy |
 | 4 | Wedstrijden bekijken en zoeken | Wedstrijdlijst met naam, datum, plaats, land, afstand en link naar de organisator. Basisfilters op datum, locatie en afstand. | ✅ Filters op datum, locatie en afstand; afstandscategorieën staan in tabellen |
 | 5 | Eigen wedstrijden selecteren | ‘Ik doe mee’, overzicht van eigen wedstrijden en per wedstrijd aangeven of je een buddy zoekt. Meerdere wedstrijden mogen selecteren. | ✅ Overzicht ‘Mijn wedstrijden’ op Home, met buddy-schakelaar |
@@ -29,11 +29,11 @@ Onderstaande volgorde is ook een logische bouwvolgorde. Privacy en beveiliging n
 | 8 | Eén-op-één berichten | Werkende tekstchat na wederzijdse acceptatie, met berichtgeschiedenis en tijdstempels. | ✅ |
 | 9 | Privacy en veiligheid | Profiel zichtbaar/verborgen zetten, contact beperken, gebruiker blokkeren en profiel of bericht melden. De genoemde optie ‘alleen zichtbaar voor vrouwen’ hoort hier als je die aanbiedt. | ✅ Klaar 2026-11-20: verbergen, zichtbaar voor (iedereen/vrouwen/mannen), contact beperken, blokkeren en melden (met optie om meteen te blokkeren). "Zichtbaar voor" werkt op basis van het zelf ingevulde geslacht en is pas sluitend met de identiteitscontrole (punt 31) |
 | 10 | Accountinstellingen | Eigen gegevens en voorkeuren aanpassen en account verwijderen. | ✅ Gegevens aanpassen en account verwijderen (markering `is_deleted`) klaar. Verbergen en herstellen getest via Supabase. De knop en de melding bij opnieuw inloggen zijn nog niet met een tweede account getest |
-| 11 | Eenvoudig beheerpaneel | Gebruikers en wedstrijden beheren, matches bekijken, meldingen behandelen en accounts blokkeren/verbergen. | 🔧 Gebouwd 2026-11-20: beheerders, de tab Stamtabellen (11a, getest) en de tab Gebruikers (11b, getest). Nog te bouwen: Wedstrijden, Matches, Meldingen |
-| 12 | Uitleg en ondersteuning | Korte introductie, eenvoudige FAQ en een contact- of feedbackmogelijkheid. | 🟡 Landingspagina legt de stappen uit; FAQ en contact ontbreken |
-| 13 | Basisinzicht in gebruik | Aantal registraties, deelnemers per wedstrijd, buddyverzoeken en geaccepteerde matches. | ⏳ |
+| 11 | Eenvoudig beheerpaneel | Gebruikers en wedstrijden beheren, matches bekijken, meldingen behandelen en accounts blokkeren/verbergen. | ✅ Klaar 2026-11-27. Beheerders, de tabs Stamtabellen (11a) en Gebruikers (11b) op 2026-11-20; Wedstrijden (11c), Matches (11d) en Meldingen (11e) op 2026-11-27. Alles getest |
+| 12 | Uitleg en ondersteuning | Korte introductie, eenvoudige FAQ en een contact- of feedbackmogelijkheid. | ✅ Klaar 2026-11-27: pagina `/help` (uitleg, FAQ, contactformulier, ook zonder inloggen), footer met Hulp/Contact, beheertabs Contact en FAQ. De FAQ-teksten zijn een concept van Claude en moeten inhoudelijk worden nagelezen |
+| 13 | Basisinzicht in gebruik | Aantal registraties, deelnemers per wedstrijd, buddyverzoeken en geaccepteerde matches. | ✅ Klaar 2026-11-27: beheertab Inzicht met een instelbare periode, tegels, het verloop, de uitval en een tabel per wedstrijd |
 
-Mijn aanvulling op de basic: eenvoudige meldingen bij een buddyverzoek, acceptatie en nieuw bericht. Notificaties staan in het document vooral bij de latere app, maar zonder een melding kunnen de eerste contacten gemakkelijk stilvallen. — **Status: ⏳**
+Mijn aanvulling op de basic: eenvoudige meldingen bij een buddyverzoek, acceptatie en nieuw bericht. Notificaties staan in het document vooral bij de latere app, maar zonder een melding kunnen de eerste contacten gemakkelijk stilvallen. — **Status: 🟡** Meldingen in de app zijn klaar (2026-11-27, variant A: belletje, elke minuut verversen). Nog niet gebouwd: e-mail (variant B, wacht op de eigen SMTP) en pushmeldingen (variant C, bij punt 43).
 
 De basis moet bovendien goed werken op een telefoon. Beveiligde toegang tot gegevens, back-ups, foutrapportage en herstelmogelijkheden zijn technische voorwaarden voor deze versie.
 
@@ -95,20 +95,57 @@ De marktplaats wordt in het document ook als mogelijke vroege uitbreiding genoem
 | 42 | Betalingen | Stripe/Mollie voor abonnementen, eventueel later voor marktplaatsfuncties. | ⏳ |
 | 43 | iOS- en Android-app | Profiel, zoeken, chat, notificaties en locatiegebonden tips. Eerst de mobiele website bewijzen. | ⏳ |
 | 44 | Koppelingen met sportplatforms | Strava, TrainingPeaks en Final Surge; import van relevante sport- of trainingsgegevens. | ⏳ |
-| 45 | Externe evenementenkalenders | Kalenderintegraties met wedstrijdorganisaties. | ⏳ |
+| 45 | Externe evenementenkalenders | Kalenderintegraties met wedstrijdorganisaties. | ⏳ Voorbereid bij 11c: `events.source` + `external_id` (samen uniek) en `updated_at`. De API zelf (bijv. een Edge Function) moet nog gebouwd worden |
 | 46 | Externe groepskanalen | Eventueel koppelen aan Discord of Slack. | ⏳ |
 | 47 | Verdere internationalisering | Extra talen, regionale onboarding en lokale content. | ⏳ |
 | 48 | Uitgebreide dashboards | Retentie, uitval, tevredenheid, marketingconversie, omzet en gebruik van de marktplaats. | ⏳ |
 | 49 | Platform voor clubs of organisatoren | — | ⏳ |
 | 50 | AVG: bewaartermijn verwijderde accounts | Accounts worden nu alleen gemarkeerd als verwijderd (`is_deleted`), zodat herstel mogelijk is. Vastleggen hoe lang die gegevens bewaard worden, en daarna definitief verwijderen of anonimiseren (ook chatberichten en matches). Het recht op vergetelheid regelen: een verzoek tot direct definitief verwijderen. Dit opnemen in de privacyverklaring. | ⏳ (toegevoegd 2026-11-20) |
+| 51 | Schorsen/verwijderen tijdens een actieve sessie | Een schorsing of verwijdering werkt nu pas door als de app opnieuw laadt; tot dan kan de gebruiker de app nog gebruiken (voor anderen is hij wel al onzichtbaar). In de database schrijfacties van geschorste of verwijderde accounts tegenhouden (berichten, buddyverzoeken, aanmelden) en de app de markering af en toe opnieuw laten controleren. | ⏳ (toegevoegd 2026-11-27) |
+
+## TBD — nog in te plannen
+
+Ideeën die nog geen plek in de fasering hebben. Eerst bespreken en inplannen.
+
+| Prioriteit | Functie of optie | Invulling | Status |
+|---|---|---|---|
+| 52 | Chat tussen beheerder en gebruiker | Een gesprek tussen een beheerder en een gebruiker in de app, bijvoorbeeld om een melding of contactbericht af te handelen of een gebruiker te informeren. Nu gaat antwoorden alleen per e-mail (punt 12). Raakt aan punt 34 (live support) en aan meldingen/notificaties. Uitwerking nog te bepalen: wie start het gesprek, koppeling aan melding of contactbericht, zichtbaarheid voor andere beheerders, bewaartermijn (punt 50). | ⏳ (toegevoegd 2026-11-27) |
 
 ## Gemaakte keuzes
 
 Per punt de besluiten die tijdens het bouwen zijn genomen, met datum. SQL-scripts staan in `From_Claude/`.
 
+### Algemeen — standaard voor popups (2026-11-27)
+- De kopregel van elke popup (titel en ✕) blijft bovenaan staan als je scrollt.
+- De hoofdactie (Opslaan, Melden …) staat in de kopregel, naast het kruisje.
+- Onderaan staat geen Annuleren of Sluiten: dat doet het kruisje.
+- Onderaan staan alleen acties die je niet per ongeluk wilt raken, zoals Verwijderen of Verbinding verbreken. Zo staan ze ver van Opslaan.
+- Meldingen (fout of gelukt) staan onder de kopregel, zodat ze ook na scrollen zichtbaar zijn.
+- Het onderdeel is `src/components/ui/Dialog.jsx` (met `actions` en `notice`). Een voorbeeld staat in de stijlgids op `/ui`, onder "Popup (standaard)".
+- Toegepast op: de eventpopup en de meldingpopup in het beheer, en het meldvenster voor gebruikers. Alle andere popups hebben de vaste kopregel ook.
+
 ### 1 — Registreren en inloggen (2025/2026)
 - Eén loginmethode: e-maillink (magic link / OTP) van Supabase.
 - `users.id` is gelijk aan het id van de inlog (`auth.users`), maar er is geen database-koppeling (foreign key) tussen beide. Bij punt 10 is bewust gekozen voor een markering in plaats van een koppeling.
+
+### 2 — Profielfoto (2026-11-27)
+- De foto staat in een privé opslagmap `avatars` van Supabase Storage (maximaal 1 MB, alleen JPEG), in `<user-id>/<naam>.jpg`. Welke foto bij wie hoort, staat in de tabel `profile_photos`.
+  - Gekozen voor een aparte tabel in plaats van een kolom in de view `public_profiles`: zo blijft die view ongemoeid.
+- Zichtbaarheid: een foto is alleen te zien voor wie ook het profiel mag zien (`profile_visible_to`, punt 9), voor de gebruiker zelf en voor beheerders. Een openbare map is afgewezen.
+  - De app haalt per scherm in één keer tijdelijke links op (1 uur geldig) en onthoudt die. "Geen foto" wordt 5 minuten onthouden.
+- Uploaden: je kiest een jpg, png of webp tot 10 MB. Daarna snij je zelf een vierkant uit (slepen of pijltjestoetsen om te verschuiven, een schuifje om te zoomen), met een rond kader zoals de foto in de app verschijnt. Een automatische uitsnede uit het midden is afgewezen.
+  - De browser maakt er een JPEG van 512×512 van. Er blijven daardoor geen EXIF-gegevens (zoals locatie) achter.
+  - Bij elke upload komt er een nieuwe bestandsnaam, en de oude foto wordt opgeruimd.
+- Zonder foto: een algemeen grijs silhouet-icoon. Initialen zijn afgewezen.
+- De foto verschijnt:
+  - groot in de profielpopup van een deelnemer;
+  - als klein rondje in de lijst met deelnemers, bij je buddy's en in de chat;
+  - in de gebruikerspopup van het beheer.
+
+  In de gebruikerslijst van het beheer staat bewust geen foto.
+- Beheer: de actie "Foto verwijderen" in de gebruikerspopup (reden verplicht). `admin_remove_photo()` haalt de koppeling weg en schrijft `remove_photo` in het logboek. Het bestand zelf verwijdert de app via de opslag, omdat Supabase geen directe verwijdering via SQL toestaat.
+- `ConfirmDialog`: de knoppen versturen geen formulier meer (`type="button"`), omdat het fotogedeelte binnen het profielformulier staat.
+- Script: `profile-photos.sql`.
 
 ### 3 — Aangeven waarvoor je een buddy zoekt (2026-11-20)
 - Talen staan als vaste lijst in de tabel `languages`, zodat er gematcht kan worden. Vrije tekst werkte daar niet voor.
@@ -125,14 +162,14 @@ Per punt de besluiten die tijdens het bouwen zijn genomen, met datum. SQL-script
 
 ### 4 — Wedstrijden bekijken en zoeken (2026-11-20)
 - Datum: velden Van en Tot. Afgelopen wedstrijden staan standaard niet in de lijst; het vinkje "Toon afgelopen wedstrijden" laat ze zien.
-- Locatie: één zoekveld dat in plaats en land zoekt. De landnamen in de data zijn niet eenduidig ("NL" en "Nederland").
+- Locatie: sinds punt 11c een keuzelijst voor het land (alleen landen waar wedstrijden zijn) plus een zoekveld voor de plaats. Landen staan in de stamtabel `countries` (ISO-codes). Eerst was het één zoekveld, omdat de landnamen niet eenduidig waren ("NL" en "Nederland").
 - Afstand: vaste categorieën in tabellen, zodat ze onderhoudbaar zijn. Een vaste lijst in een check-constraint is afgewezen.
   - Tabellen: `distance_groups`, `distance_categories` (met `sort_order`, `is_active`) en de koppeltabel `event_distance_categories`. Iedereen mag lezen; schrijven gaat via Supabase.
   - Namen (NL/EN) staan sinds punt 11a in de tabellen zelf (`label_nl`, `label_en`), te onderhouden in Beheer → Stamtabellen.
   - Een wedstrijd kan meerdere categorieën hebben. De vrije tekst in `events.distance` blijft staan als omschrijving.
   - Script: `events-distance-categories.sql`.
-- De lijst toont alleen wedstrijden met `status = 'published'` en `is_visible = true`.
-- Open: TRI HARD heeft nog geen categorie. "Mijn wedstrijden" verbergt nog geen onzichtbare wedstrijden (oppakken bij het beheerpaneel).
+- De lijst toont alleen zichtbare wedstrijden (`is_visible = true`) met de status `published`, en sinds punt 11c ook `cancelled` (met het label "Geannuleerd").
+- Open: TRI HARD heeft nog geen categorie. (Opgelost bij 11c: "Mijn wedstrijden" toont geen concepten of onzichtbare wedstrijden meer, omdat de toegangsregels die alleen aan beheerders laten zien.)
 
 ### 5 — Eigen wedstrijden selecteren (2026-11-20)
 - Het overzicht "Mijn wedstrijden" staat op de Home-pagina, niet als aparte tab of menu-item.
@@ -186,8 +223,8 @@ Per punt de besluiten die tijdens het bouwen zijn genomen, met datum. SQL-script
 ### 11 — Eenvoudig beheerpaneel (2026-11-20)
 - Een eigen pagina `/admin` met de tabs Gebruikers, Wedstrijden, Matches, Meldingen en Stamtabellen. Alleen beheerders zien de link "Beheer" in het menu.
 - Beheerders staan in de tabel `admins`. Via de app kan niemand die lezen of beschrijven; je voegt een beheerder toe met SQL. De functie `is_admin()` controleert in de toegangsregels elke beheeractie. De beveiliging zit dus in de database, niet in de app.
-- Blokkeren door de beheerder betekent schorsen: een eigen markering `is_suspended` met reden en datum. Een geschorste gebruiker kan niet inloggen en is voor niemand zichtbaar. Dit is terug te draaien en staat los van "verwijderd" (punt 10). (Komt bij de tab Gebruikers.)
-- Chats: de beheerder ziet alleen gemelde berichten, met een paar berichten ervoor als context. Overige chats blijven privé. (Komt bij de tab Meldingen.)
+- Blokkeren door de beheerder betekent schorsen: een eigen markering `is_suspended` met reden en datum. Een geschorste gebruiker kan niet inloggen en is voor niemand zichtbaar. Dit is terug te draaien en staat los van "verwijderd" (punt 10). (Zit in de tab Gebruikers.)
+- Chats: de beheerder ziet alleen gemelde berichten, met context. Overige chats blijven privé. (Zit in de tab Meldingen; zie 11e.)
 - Volgorde van bouwen: eerst stamtabellen en namen (11a), daarna Gebruikers, Wedstrijden, Matches en Meldingen.
 - Stamtabellen en namen:
   - Namen van stamtabel-items staan in de database, in de kolommen `label_nl` en `label_en` per tabel. Zo zijn ze op één plek te onderhouden in het beheerscherm.
@@ -209,7 +246,114 @@ Per punt de besluiten die tijdens het bouwen zijn genomen, met datum. SQL-script
   - Een geschorste gebruiker ziet bij het inloggen een melding zonder reden en wordt uitgelogd. De reden is alleen zichtbaar voor beheerders. Geschorste gebruikers zijn voor niemand zichtbaar, ook niet voor bestaande buddy's.
   - Logboek: elke beheeractie staat in `admin_actions` (beheerder, gebruiker, actie, reden, tijdstip) en is te zien in de popup.
   - Alle acties lopen via databasefuncties (`admin_list_users`, `admin_set_suspended`, `admin_restore_user`, `admin_set_hidden`, `admin_set_admin`). Die controleren zelf `is_admin()`. Via de app kan niemand de schorsing zelf zetten of opheffen (trigger).
-- Scripts: `admin-masterdata.sql` en `admin-users.sql`.
+- Tab Wedstrijden (11c, 2026-11-27):
+  - Landen: een nieuwe stamtabel `countries` (ISO 3166-1, twee hoofdletters, met Europese landen gevuld). `events.country` en `users.country_code` verwijzen ernaar. Bestaande waarden zijn omgezet ("Nederland" → NL). Landen staan ook in de tab Stamtabellen. In het profiel is "Landcode" een keuzelijst "Land" geworden. Overal wordt de landnaam getoond in plaats van de code.
+  - Status: `draft` (concept), `published` (gepubliceerd) of `cancelled` (geannuleerd), plus `is_visible`. Beide zijn verplicht. Een nieuw event is standaard een concept.
+  - Wie geen beheerder is, ziet alleen gepubliceerde en geannuleerde, zichtbare events. Beheerders zien alles en mogen toevoegen en wijzigen.
+  - Geannuleerd: het event blijft in de lijst staan met het label "Geannuleerd". Aanmelden kan niet meer (een trigger dwingt dat af), afmelden mag wel. De buddy-schakelaar verdwijnt.
+  - De kolom `type` (vrije tekst) is verwijderd. De sport volgt uit de gekoppelde afstandscategorieën (`distance_groups`), zodat niets dubbel staat. De vrije tekst `distance` blijft staan als omschrijving.
+  - De lijst in het beheer toont datum, plaats, land, bron, status, zichtbaarheid en het aantal deelnemers en matches (via `admin_event_counts()`). Je kunt zoeken op naam, plaats of organisator, filteren op status of verborgen, en kiezen voor "toon afgelopen".
+  - Nieuw en bewerken gaan in een popup met naam, datum, status, plaats, land, organisator, website (alleen http/https), de afstandsomschrijving en vinkjes voor de afstandscategorieën per groep (inactieve zijn gemarkeerd). Direct onder de naam staat het vinkje "Verbergen voor gebruikers" (aangevinkt = `is_visible = false`); gekozen boven een vinkje "Zichtbaar", omdat de melding bij verwijderen naar "verbergen" verwijst.
+  - Verwijderen kan alleen zonder deelnemers en matches, via `admin_delete_event()`. Anders annuleer of verberg je het event.
+  - Voorbereiding op een API (punt 45):
+    - `source` geeft de herkomst aan: standaard `admin`, later bijvoorbeeld `api` of de naam van een partner.
+    - `external_id` is het id bij die bron. `source` en `external_id` zijn samen uniek, zodat dezelfde aanlevering het event bijwerkt in plaats van een dubbele te maken.
+    - `updated_at` wordt automatisch bijgewerkt.
+    - Wat via de API binnenkomt, is eerst een concept. Een beheerder publiceert het.
+  - Scripts: `admin-events.sql` en `events-source.sql`.
+- Tab Matches (11d, 2026-11-27):
+  - Alleen bekijken. Een actie "match beëindigen door de beheerder" voegt weinig toe: gebruikers kunnen zelf verbreken, blokkeren en melden, en de beheerder kan schorsen. Blijkt die actie bij het afhandelen van meldingen toch nodig, dan komt ze bij 11e.
+  - De lijst toont per match "aanvrager → ontvanger" (met de labels verwijderd of geschorst), het event, de datum van het verzoek, wanneer de status is gewijzigd, het aantal chatberichten en de status. Je kunt zoeken op naam of event en filteren op status en event.
+  - Van de chat ziet de beheerder alleen het aantal berichten, niet de inhoud.
+  - Een klik op een naam opent de gebruikerspopup (zoals in de tab Gebruikers, met acties en logboek). Een klik op het event opent de eventpopup (zoals in de tab Wedstrijden). Een link naar de openbare eventpagina is afgewezen als niet logisch.
+  - Nieuwe kolom `matches.status_changed_at`, die een trigger bij elke statuswijziging vult. Bestaande matches hebben hem leeg.
+  - De gegevens komen uit `admin_list_matches()` (alleen voor beheerders).
+  - Script: `admin-matches.sql`.
+- Tab Meldingen (11e, 2026-11-27):
+  - De lijst staat standaard op "Te behandelen" (open en in behandeling), met de oudste eerst, zodat niets blijft liggen. Andere statussen kies je met het filter: open, in behandeling, afgehandeld, niet terecht of alle. Je kunt zoeken op de naam van de melder of de gemelde.
+  - Per melding zie je de gemelde gebruiker, de reden, de melder, de datum, de soort (profiel of bericht) en de status.
+  - In de popup:
+    - de gegevens van de melding; een klik op de melder of de gemelde opent de gebruikerspopup;
+    - de toelichting van de melder;
+    - bij een bericht de chatcontext;
+    - het afhandelen: status en notitie.
+  - Chatcontext: het gemelde bericht (rood omrand) met 5 berichten ervoor en 2 erna, uit dezelfde chat. Gekozen boven alleen "ervoor": zo zie je ook hoe er direct op werd gereageerd. De overige chats blijven privé.
+  - Afhandelen: de status en een notitie, die alleen beheerders zien. Bij elke wijziging worden `handled_by` en `handled_at` vastgelegd (te zien als "Laatst behandeld").
+  - Verbinding verbreken vanuit een melding van een bericht: de match wordt `ended` (dit kan alleen bij een openstaande of geaccepteerde match), met een optionele reden. Het komt in het logboek van beide gebruikers (`end_match`). De statustrigger van matches heeft daarvoor één uitzondering, die alleen geldt via `admin_end_match()`.
+  - Bij het openen van een melding worden eerst de actuele gegevens opgehaald. De match kan namelijk intussen buiten de tab zijn verbroken; dan verschijnt de knop niet meer. De database weigert het verbreken van een afgesloten match sowieso.
+  - Er zijn meerdere meldingen over dezelfde verbinding: de popup toont dan "Er zijn N andere meldingen over deze verbinding (M te behandelen)".
+  - Niet gekozen: een gemeld bericht verbergen (daarvoor zou een kolom op `chat_messages` nodig zijn, plus filteren in de chat).
+  - Functies: `admin_list_reports`, `admin_report_context`, `admin_set_report_status` en `admin_end_match` (alle met een controle op `is_admin()`).
+  - Script: `admin-reports.sql`.
+- Scripts: `admin-masterdata.sql`, `admin-users.sql`, `admin-events.sql`, `events-source.sql`, `admin-matches.sql` en `admin-reports.sql` (oudere scripts staan in `From_Claude/oud/`).
+
+### 12 — Uitleg en ondersteuning (2026-11-27)
+- Een eigen pagina `/help`, bereikbaar met en zonder inloggen. Daarop staan:
+  - "Hoe werkt TriBuddy?" in drie stappen;
+  - de veelgestelde vragen (uitklapbaar);
+  - een contactformulier.
+
+  Zonder inloggen staat de pagina tussen de topbar en de footer van de landingspagina, zonder de ankerlinks, want die werken alleen op de landingspagina zelf.
+- Links naar Hulp staan:
+  - in de topbar van de app;
+  - in een nieuwe footer onderaan de app (Hulp en Contact), ook op mobiel;
+  - op de landingspagina in de topbar (desktop) en in de footer.
+- FAQ: de vragen staan in de tabel `faq_items` (vraag en antwoord in NL en EN, volgorde, actief), zodat ze onderhoudbaar zijn zonder de code aan te passen. Beheerders onderhouden ze in de beheertab FAQ. Iedereen leest alleen de actieve vragen. De startinhoud (8 vragen) is een concept en moet nog inhoudelijk worden nagelezen.
+- Contact gaat via een formulier dat wordt opgeslagen in de database (`contact_messages`). Antwoorden gaat buiten de app, per e-mail; in het beheer staat een mailto-link.
+  - Velden: onderwerp (stamtabel `contact_topics`, te onderhouden in Stamtabellen), naam (optioneel), e-mail (verplicht; ingevuld als je bent ingelogd) en bericht. Ook de schermtaal wordt opgeslagen.
+  - Het formulier werkt ook zonder inloggen. Zo kan ook iemand met een verwijderd of geschorst account contact opnemen.
+  - Tegen spam:
+    - lengtegrenzen en een controle op het e-mailformaat;
+    - maximaal 3 berichten per e-mailadres per uur (een trigger dwingt dat af);
+    - een verborgen honeypot-veld.
+
+    Een trigger vult `user_id` en de status zelf in, zodat de afzender die niet kan vervalsen.
+  - In de beheertab Contact staat de lijst standaard op "Te behandelen". De popup volgt de popup-standaard, met status (open, in behandeling, afgehandeld), een notitie en wie het behandelde.
+- Het scherm "account verwijderd/geschorst" heeft de knop "Contact opnemen": die logt uit en gaat naar `/help#contact`. Dat scherm staat buiten de router, daarom gaat het niet via een gewone link.
+- Algemeen: bij elke nieuwe pagina begint de app bovenaan (`ScrollToTop`). Eerst bleef de scrollpositie staan, waardoor je op een telefoon onderaan de pagina uitkwam. Een link met een anker, zoals `#contact`, scrolt naar die plek.
+- Functies: `admin_list_contact_messages` en `admin_set_contact_status`.
+- Script: `help-contact.sql`.
+
+### 13 — Basisinzicht in gebruik (2026-11-27)
+- Een beheertab "Inzicht", alleen voor beheerders. De cijfers komen uit databasefuncties die `is_admin()` controleren.
+- De periode is instelbaar:
+  - snelkeuzes: laatste 4 weken, laatste 12 weken (standaard), laatste 12 maanden en dit jaar;
+  - of een eigen Van- en Tot-datum (ook in de toekomst).
+
+  De indeling van de grafiek (per dag, week of maand) gaat automatisch naar de lengte van de periode, maar kun je ook zelf kiezen. Dagen worden geteld in de tijdzone Europe/Amsterdam.
+- Tegels: nieuwe registraties, deelnames, buddyverzoeken, geaccepteerd, chatberichten, meldingen en contactberichten. Per tegel het aantal in de periode, met het totaal aller tijden en bij meldingen en contact het aantal dat nog open staat.
+- Verloop: vier kleine staafgrafieken (registraties, verzoeken, geaccepteerde verzoeken, chatberichten), elk met één reeks en een eigen schaal. Eén grafiek met twee assen is bewust niet gekozen, omdat de reeksen sterk in grootte verschillen. Bij hover of focus zie je een tooltip, en voor schermlezers staat er een verborgen tabel.
+- Uitval (stand van nu): het aantal verwijderde accounts, geschorste accounts en gebruikers die nooit aan een wedstrijd meededen.
+- Een tabel per wedstrijd met de wedstrijddatum in de periode: deelnemers, buddyzoekers, verzoeken en geaccepteerd.
+- Van de chat worden alleen aantallen geteld, geen inhoud.
+- Beperking: "Geaccepteerd" telt de verzoeken uit de periode die nu `accepted` of `ended` zijn. Het precieze moment van accepteren wordt niet bewaard (`status_changed_at` houdt alleen de laatste wijziging bij). Een aparte kolom `accepted_at` kan dat later oplossen.
+- Toegevoegd op verzoek van de gebruiker, naast de vier cijfers uit het plan: chatberichten, meldingen en contact, en uitval. Actieve gebruikers (laatste login) is niet gekozen.
+- Functies: `admin_usage_totals`, `admin_usage_series`, `admin_usage_events` en het hulpje `local_date`.
+- Script: `usage-stats.sql`.
+
+### Aanvulling basic — meldingen (2026-11-27)
+- Er zijn drie mogelijke varianten:
+  - A: alleen in de app;
+  - B: plus e-mail;
+  - C: pushmeldingen.
+
+  Gekozen is eerst A. B volgt voor buddyverzoek en acceptatie zodra de eigen SMTP er is; voor chatberichten pas met een limiet of een samenvatting. C hoort bij punt 43 (app).
+- Meldingen bij:
+  - een nieuw buddyverzoek (voor de ontvanger);
+  - geaccepteerd en afgewezen (voor de aanvrager);
+  - verbroken (voor de ander; verbreekt de beheerder, dan voor allebei, steeds met de naam van de buddy);
+  - een nieuw chatbericht.
+
+  Een ingetrokken verzoek haalt de ongelezen verzoek-melding weer weg.
+- Chat: één ongelezen melding per gesprek, die bij elk nieuw bericht wordt bijgewerkt ("3 nieuwe berichten van …"). Een gesprek openen zet de meldingen ervan op gelezen.
+- Meldingen ontstaan alleen via triggers in de database, zodat de app ze niet kan vervalsen. Iedereen leest alleen de eigen meldingen. Gelezen zetten gaat via `mark_notifications_read` en `mark_match_notifications_read`.
+- In de app:
+  - een belletje in de topbar (ook op mobiel) met het aantal ongelezen meldingen;
+  - de app ververst elke minuut en direct bij terugkeren naar het tabblad (gekozen boven live updates);
+  - een popup met de laatste 30 meldingen en "Alles gelezen" (popup-standaard).
+- Een klik op een melding gaat naar het event: naar de tab Buddy Matches, of naar de tab Chat met dat gesprek geopend (`?tab=…&match=…`).
+- Open: oude meldingen worden nog niet automatisch opgeruimd.
+- Script: `notifications.sql`.
 
 ### 50 — AVG: bewaartermijn verwijderde accounts (2026-11-20)
 - Toegevoegd als gevolg van de keuze voor een "zachte" verwijdering bij punt 10.

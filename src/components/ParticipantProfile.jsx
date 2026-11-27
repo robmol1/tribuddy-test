@@ -1,4 +1,5 @@
 import { useT } from "../i18n/LanguageProvider"
+import { Avatar } from "./ui"
 import LanguageStickers from "./LanguageSticker"
 import { knownGender, useMasterData } from "../masterData"
 
@@ -46,7 +47,7 @@ function DetailList({ rows }) {
 
 // Inhoud van de profiel-popup. Alleen velden uit public_profiles (privévelden zijn daar al leeg
 // als de gebruiker ze niet vrijgeeft). Lege velden worden weggelaten.
-export default function ParticipantProfile({ profile, actions, footer }) {
+export default function ParticipantProfile({ profile, actions, footer, photoUrl, name = "" }) {
   const { t } = useT()
   const { label } = useMasterData()
   const p = profile || {}
@@ -65,9 +66,14 @@ export default function ParticipantProfile({ profile, actions, footer }) {
 
   return (
     <div className="space-y-4">
+      {/* Profielfoto groot bovenaan (of het algemene icoon) */}
+      <div className="flex justify-center">
+        <Avatar url={photoUrl} size="xl" alt={name ? t("photo.of", { name }) : ""} />
+      </div>
+
       <DetailList
         rows={[
-          [t("profile.location"), [p.location, p.country_code].filter(Boolean).join(", ")],
+          [t("profile.location"), [p.location, label("countries", p.country_code)].filter(Boolean).join(", ")],
           [t("profile.level"), p.experience_level ? label("levels", p.experience_level) : null],
           [t("profile.preferredDistance"), p.preferred_distance],
           [t("participantProfile.age"), age],

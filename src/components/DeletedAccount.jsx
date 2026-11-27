@@ -13,12 +13,21 @@ export default function DeletedAccount({ kind = "deleted" }) {
     window.location.assign("/")
   }
 
+  // Dit scherm staat buiten de router: uitloggen en naar het contactformulier (werkt zonder inloggen)
+  const handleContact = async () => {
+    await supabase.auth.signOut()
+    window.location.assign("/help#contact")
+  }
+
   return (
     <PageContainer className="py-16">
       <Card className="mx-auto max-w-md space-y-4 text-center">
         <h1 className="text-2xl font-extrabold tracking-tight">{t(`${prefix}Title`)}</h1>
         <p className="text-sm text-muted">{t(`${prefix}Text`)}</p>
-        <Button onClick={handleLogout}>{t("nav.logout")}</Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button onClick={handleContact}>{t("account.contact")}</Button>
+          <Button variant="outline" onClick={handleLogout}>{t("nav.logout")}</Button>
+        </div>
       </Card>
     </PageContainer>
   )
