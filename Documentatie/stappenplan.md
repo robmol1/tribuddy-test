@@ -100,7 +100,7 @@ De marktplaats wordt in het document ook als mogelijke vroege uitbreiding genoem
 | 47 | Verdere internationalisering | Extra talen, regionale onboarding en lokale content. | ⏳ |
 | 48 | Uitgebreide dashboards | Retentie, uitval, tevredenheid, marketingconversie, omzet en gebruik van de marktplaats. | ⏳ |
 | 49 | Platform voor clubs of organisatoren | — | ⏳ |
-| 50 | AVG: bewaartermijn verwijderde accounts | Accounts worden nu alleen gemarkeerd als verwijderd (`is_deleted`), zodat herstel mogelijk is. Vastleggen hoe lang die gegevens bewaard worden, en daarna definitief verwijderen of anonimiseren (ook chatberichten en matches). Het recht op vergetelheid regelen: een verzoek tot direct definitief verwijderen. Dit opnemen in de privacyverklaring. | ⏳ (toegevoegd 2026-11-20) |
+| 50 | AVG: bewaartermijn verwijderde accounts | Accounts worden nu alleen gemarkeerd als verwijderd (`is_deleted`), zodat herstel mogelijk is. Vastleggen hoe lang die gegevens bewaard worden, en daarna definitief verwijderen of anonimiseren (ook chatberichten en matches). Het recht op vergetelheid regelen: een verzoek tot direct definitief verwijderen. Dit opnemen in de privacyverklaring. Aanvulling 2026-11-27: ook oude meldingen (tabel `notifications`) automatisch opruimen, bijvoorbeeld gelezen meldingen na een vaste termijn. | ⏳ (toegevoegd 2026-11-20) |
 | 51 | Schorsen/verwijderen tijdens een actieve sessie | Een schorsing of verwijdering werkt nu pas door als de app opnieuw laadt; tot dan kan de gebruiker de app nog gebruiken (voor anderen is hij wel al onzichtbaar). In de database schrijfacties van geschorste of verwijderde accounts tegenhouden (berichten, buddyverzoeken, aanmelden) en de app de markering af en toe opnieuw laten controleren. | ⏳ (toegevoegd 2026-11-27) |
 
 ## TBD — nog in te plannen
@@ -352,7 +352,7 @@ Per punt de besluiten die tijdens het bouwen zijn genomen, met datum. SQL-script
   - de app ververst elke minuut en direct bij terugkeren naar het tabblad (gekozen boven live updates);
   - een popup met de laatste 30 meldingen en "Alles gelezen" (popup-standaard).
 - Een klik op een melding gaat naar het event: naar de tab Buddy Matches, of naar de tab Chat met dat gesprek geopend (`?tab=…&match=…`).
-- Open: oude meldingen worden nog niet automatisch opgeruimd.
+- Open: oude meldingen worden nog niet automatisch opgeruimd. Dat staat als aanvulling bij punt 50.
 - Script: `notifications.sql`.
 
 ### 50 — AVG: bewaartermijn verwijderde accounts (2026-11-20)
