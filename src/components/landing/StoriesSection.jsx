@@ -1,8 +1,12 @@
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
+import { supabase } from "../../supabaseClient"
 import { useT } from "../../i18n/LanguageProvider"
+import { coverUrls } from "../../stories"
 import SectionHead from "./SectionHead"
 
-function StoryCard({ variant = "default", label, title, text, link }) {
+// imageUrl: omslagfoto van het uitgelichte verhaal als achtergrond (met donkere laag voor leesbaarheid)
+function StoryCard({ variant = "default", label, title, text, link, imageUrl = null }) {
   const feature = variant === "feature"
   const locked = variant === "locked"
 
@@ -13,8 +17,14 @@ function StoryCard({ variant = "default", label, title, text, link }) {
         (feature ? "bg-feature text-on-dark sm:col-span-2 md:col-span-1" : "bg-surface")
       }
     >
-      {/* Decoratieve cirkels op de uitgelichte kaart */}
-      {feature && (
+      {feature && imageUrl && (
+        <>
+          <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy via-navy/80 to-navy/30" />
+        </>
+      )}
+      {/* Decoratieve cirkels op de uitgelichte kaart (zonder foto) */}
+      {feature && !imageUrl && (
         <div
           aria-hidden="true"
           className="absolute -right-[60px] -top-[95px] h-[230px] w-[230px] rounded-full border border-on-dark/20 shadow-[0_0_0_18px_rgb(var(--color-on-dark)/0.07),0_0_0_38px_rgb(var(--color-on-dark)/0.04)]"
@@ -44,8 +54,37 @@ function StoryCard({ variant = "default", label, title, text, link }) {
 
 const LINK_CLASS = "relative inline-flex items-center gap-2 text-xs font-extrabold"
 
+// Uitgelicht = het nieuwste gepubliceerde, uitgelichte verhaal (punt 54). Zonder inloggen mag alleen dat
+// gelezen worden (toegangsregel in stories.sql). Is er geen, dan blijft de vaste tekst staan.
 export default function StoriesSection() {
   const { t } = useT()
+  const [featured, setFeatured] = useState(null) // { id, title, intro, imageUrl }
+
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      const { data, error } = await supabase
+        .from("stories")
+        .select("id, title, intro, cover_path")
+        .eq("status", "published")
+        .eq("is_featured", true)
+        .order("published_at", { ascending: false })
+        .limit(1)
+      if (cancelled) return
+      if (error) {
+        console.error("[LANDING] load featured story failed", error)
+        return
+      }
+      const story = data?.[0]
+      if (!story) return
+      const urls = await coverUrls([story.cover_path])
+      if (!cancelled) setFeatured({ ...story, imageUrl: urls.get(story.cover_path) ?? null })
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const loginLink = (
     <Link to="/login" className={`${LINK_CLASS} text-muted hover:text-ink`}>
@@ -66,12 +105,19 @@ export default function StoriesSection() {
           <StoryCard
             variant="feature"
             label={t("landing.stories.featuredLabel")}
-            title={t("landing.stories.featuredTitle")}
-            text={t("landing.stories.featuredText")}
+            title={featured ? featured.title : t("landing.stories.featuredTitle")}
+            text={featured ? featured.intro || t("landing.stories.featuredText") : t("landing.stories.featuredText")}
+            imageUrl={featured?.imageUrl}
             link={
-              <a href="#story-slot" className={`${LINK_CLASS} text-on-dark`}>
-                {t("landing.stories.featuredLink")} →
-              </a>
+              featured ? (
+                <Link to={`/stories/${featured.id}`} className={`${LINK_CLASS} text-on-dark hover:underline`}>
+                  {t("landing.stories.featuredLink")} →
+                </Link>
+              ) : (
+                <Link to="/login" className={`${LINK_CLASS} text-on-dark hover:underline`}>
+                  {t("landing.stories.loginLink")} →
+                </Link>
+              )
             }
           />
           <StoryCard
@@ -89,7 +135,6 @@ export default function StoriesSection() {
             link={loginLink}
           />
         </div>
-        <div id="story-slot" className="h-px" />
       </div>
     </section>
   )

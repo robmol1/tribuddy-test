@@ -43,6 +43,7 @@ function NotificationList({ open, onClose }) {
   const { items, unread, failed, markRead, markAll, reload } = useNotifications()
   const [names, setNames] = useState(new Map())  // actor_id → naam
   const [events, setEvents] = useState(new Map()) // event_id → naam
+  const [stories, setStories] = useState(new Map()) // story_id → titel
   const photos = usePhotoUrls(open ? items.map((n) => n.actor_id) : [])
 
   // Bij openen: verversen en namen van personen en events ophalen
@@ -55,12 +56,16 @@ function NotificationList({ open, onClose }) {
     let cancelled = false
     const actorIds = items.map((n) => n.actor_id).filter(Boolean)
     const eventIds = Array.from(new Set(items.map((n) => n.event_id).filter(Boolean)))
+    const storyIds = Array.from(new Set(items.map((n) => n.story_id).filter(Boolean)))
     Promise.all([
       fetchPublicProfiles(actorIds, "first_name,last_name"),
       eventIds.length > 0
         ? supabase.from("events").select("id, name").in("id", eventIds)
         : Promise.resolve({ data: [] }),
-    ]).then(([profiles, eventsRes]) => {
+      storyIds.length > 0
+        ? supabase.from("stories").select("id, title").in("id", storyIds)
+        : Promise.resolve({ data: [] }),
+    ]).then(([profiles, eventsRes, storiesRes]) => {
       if (cancelled) return
       setNames(
         new Map(
@@ -68,6 +73,7 @@ function NotificationList({ open, onClose }) {
         )
       )
       setEvents(new Map((eventsRes.data || []).map((e) => [e.id, e.name])))
+      setStories(new Map((storiesRes.data || []).map((s) => [s.id, s.title])))
     })
     return () => {
       cancelled = true
@@ -77,6 +83,9 @@ function NotificationList({ open, onClose }) {
   const textOf = (n) => {
     const name = names.get(n.actor_id) || (n.actor_id ? t("notify.someone") : t("notify.admin"))
     const event = events.get(n.event_id) || t("notify.anEvent")
+    if (n.type === "story_published" || n.type === "story_rejected") {
+      return t(`notify.${n.type}`, { story: stories.get(n.story_id) || t("notify.aStory") })
+    }
     if (n.type === "message") {
       return n.count > 1
         ? t("notify.messages", { name, count: n.count, event })

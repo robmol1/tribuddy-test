@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient"
 // (From_Claude/notifications.sql); de app ververst elke minuut en bij terugkeren naar het tabblad.
 const POLL_MS = 60 * 1000
 const LIST_LIMIT = 30
+const FIELDS = "id, type, actor_id, match_id, event_id, count, is_read, created_at, updated_at"
 
 const NotificationsContext = createContext(null)
 
@@ -15,19 +16,23 @@ export function NotificationsProvider({ userId, children }) {
 
   const reload = useCallback(async () => {
     if (!userId) return
-    const [listRes, countRes] = await Promise.all([
+    const list = (fields) =>
       supabase
         .from("notifications")
-        .select("id, type, actor_id, match_id, event_id, count, is_read, created_at, updated_at")
+        .select(fields)
         .eq("user_id", userId)
         .order("updated_at", { ascending: false })
-        .limit(LIST_LIMIT),
+        .limit(LIST_LIMIT)
+    const [firstListRes, countRes] = await Promise.all([
+      list(`${FIELDS}, story_id`),
       supabase
         .from("notifications")
         .select("id", { count: "exact", head: true })
         .eq("user_id", userId)
         .eq("is_read", false),
     ])
+    // Kolom story_id bestaat pas na stories-admin.sql (42703 = onbekende kolom): dan zonder
+    const listRes = firstListRes.error?.code === "42703" ? await list(FIELDS) : firstListRes
     if (listRes.error || countRes.error) {
       console.error("[NOTIFY] load failed", listRes.error || countRes.error)
       setFailed(true)
@@ -91,8 +96,9 @@ export function useNotifications() {
   return useContext(NotificationsContext)
 }
 
-// Waar een melding naartoe leidt: de tab Buddy's of Chat van het event
+// Waar een melding naartoe leidt: het verhaal (afgewezen: de editor), of de tab Buddy's of Chat van het event
 export function notificationTarget(n) {
+  if (n.story_id) return n.type === "story_rejected" ? `/stories/${n.story_id}/edit` : `/stories/${n.story_id}`
   if (!n.event_id) return null
   const tab = n.type === "message" ? "chat" : "buddies"
   const match = n.match_id ? `&match=${n.match_id}` : ""

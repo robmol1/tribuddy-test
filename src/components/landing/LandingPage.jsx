@@ -1,3 +1,5 @@
+import { useEffect } from "react"
+import { useLocation } from "react-router-dom"
 import { useT } from "../../i18n/LanguageProvider"
 import LandingTopBar from "./LandingTopBar"
 import Hero from "./Hero"
@@ -17,6 +19,12 @@ const stepsFor = (t, section) =>
 // Publieke landingspagina (niet ingelogd) — gebaseerd op preview v3
 export default function LandingPage() {
   const { t } = useT()
+  const location = useLocation()
+
+  // Vanaf een andere pagina met een anker (bijv. /#verhalen vanaf een verhaal): naar die sectie scrollen
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [location.hash])
 
   return (
     <>

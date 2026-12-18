@@ -14,3 +14,40 @@
     @apply bg-page text-ink font-sans antialiased;
   }
 }
+
+@layer components {
+  /* Opmaak van verhalen (punt 54): de leesweergave (StoryContent) en de editor (TipTap) */
+  .story-content {
+    @apply text-[15px] leading-relaxed text-ink;
+  }
+  .story-content > * + * {
+    @apply mt-4;
+  }
+  .story-content h2 {
+    @apply mt-8 text-2xl font-extrabold tracking-tight;
+  }
+  .story-content h3 {
+    @apply mt-6 text-lg font-bold;
+  }
+  .story-content ul {
+    @apply list-disc space-y-1 pl-6;
+  }
+  .story-content ol {
+    @apply list-decimal space-y-1 pl-6;
+  }
+  .story-content blockquote {
+    @apply border-l-4 border-link pl-4 italic text-muted;
+  }
+  .story-content hr {
+    @apply my-8 border-line;
+  }
+  .story-content a {
+    @apply font-semibold text-link underline;
+  }
+  .story-content .ProseMirror {
+    @apply min-h-[280px] outline-none;
+  }
+  .story-content .ProseMirror > * + * {
+    @apply mt-4;
+  }
+}

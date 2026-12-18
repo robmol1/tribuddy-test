@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { supabase } from "../supabaseClient"
 import EventsList from "./EventsList"
 import EventDetail from "./EventDetail"
@@ -10,12 +10,20 @@ import HelpPage from "./HelpPage"
 import NotificationBell from "./NotificationBell"
 import { NotificationsProvider } from "../notifications"
 import AppFooter from "./AppFooter"
-import { useEffect, useState } from "react"
+import { Suspense, lazy, useEffect, useState } from "react"
+import StoriesList from "./stories/StoriesList"
+import StoryPage from "./stories/StoryPage"
+import MyStories from "./stories/MyStories"
+import Racebuddy from "./Racebuddy"
+import ProfileMenu from "./ProfileMenu"
 import {
-  Button, TopBar, TopBarLink, BottomNav, BottomNavLink, LanguageSwitch,
-  PageContainer, StatusText, HomeIcon, CalendarIcon, UserIcon, ShieldIcon,
+  TopBar, TopBarLink, BottomNav, BottomNavLink, LanguageSwitch,
+  PageContainer, StatusText, HomeIcon, UsersIcon, BookIcon, CalendarIcon, UserIcon,
 } from "./ui"
 import { useT } from "../i18n/LanguageProvider"
+
+// De editor (TipTap) pas laden als iemand een verhaal gaat schrijven
+const StoryEditor = lazy(() => import("./stories/StoryEditor"))
 
 
 export default function Dashboard({ session }) {
@@ -55,17 +63,18 @@ export default function Dashboard({ session }) {
           <>
             <NotificationBell />
             <LanguageSwitch />
-            <Button variant="outline" size="sm" onClick={handleLogout}>
-              {t("nav.logout")}
-            </Button>
+            {/* Profiel, Mijn verhalen, Hulp, Beheer en Uitloggen onder het profielicoon (dashboard-voorstel H5) */}
+            {/* Op mobiel zit het menu onder "Profiel" in de tabbalk */}
+            <div className="hidden md:block">
+              <ProfileMenu userId={session?.user?.id} isAdmin={isAdmin === true} onLogout={handleLogout} />
+            </div>
           </>
         }
       >
         <TopBarLink to="/" end>{t("nav.home")}</TopBarLink>
-        <TopBarLink to="/events">{t("nav.events")}</TopBarLink>
-        <TopBarLink to="/profile">{t("nav.profile")}</TopBarLink>
-        <TopBarLink to="/help">{t("nav.help")}</TopBarLink>
-        {isAdmin && <TopBarLink to="/admin">{t("nav.admin")}</TopBarLink>}
+        <TopBarLink to="/racebuddy">{t("nav.racebuddy")}</TopBarLink>
+        <TopBarLink to="/events">{t("nav.calendar")}</TopBarLink>
+        <TopBarLink to="/stories">{t("nav.community")}</TopBarLink>
       </TopBar>
 
       {logoutFailed && (
@@ -88,8 +97,14 @@ export default function Dashboard({ session }) {
               />
             }
           />
+          <Route path="/racebuddy" element={<Racebuddy session={session} />} />
           <Route path="/events" element={<EventsList session={session} />} />
           <Route path="/events/:id" element={<EventDetail session={session} />} />
+          <Route path="/stories" element={<StoriesList />} />
+          <Route path="/stories/mine" element={<MyStories session={session} />} />
+          <Route path="/stories/new" element={<StoryEditorRoute session={session} isAdmin={isAdmin === true} />} />
+          <Route path="/stories/:id/edit" element={<StoryEditorRoute session={session} isAdmin={isAdmin === true} />} />
+          <Route path="/stories/:id" element={<StoryPage session={session} />} />
           <Route path="/ui" element={<UiShowcase />} />
           <Route path="/help" element={<HelpPage session={session} />} />
           <Route
@@ -105,10 +120,25 @@ export default function Dashboard({ session }) {
       {/* ⭐ Tabbalk (alleen mobiel) */}
       <BottomNav label={t("nav.main")}>
         <BottomNavLink to="/" end icon={<HomeIcon />}>{t("nav.home")}</BottomNavLink>
-        <BottomNavLink to="/events" icon={<CalendarIcon />}>{t("nav.events")}</BottomNavLink>
-        <BottomNavLink to="/profile" icon={<UserIcon />}>{t("nav.profile")}</BottomNavLink>
-        {isAdmin && <BottomNavLink to="/admin" icon={<ShieldIcon />}>{t("nav.admin")}</BottomNavLink>}
+        <BottomNavLink to="/racebuddy" icon={<UsersIcon />}>{t("nav.racebuddy")}</BottomNavLink>
+        <BottomNavLink to="/events" icon={<CalendarIcon />}>{t("nav.calendar")}</BottomNavLink>
+        <BottomNavLink to="/stories" icon={<BookIcon />}>{t("nav.community")}</BottomNavLink>
+        <ProfileMenu userId={session?.user?.id} isAdmin={isAdmin === true} onLogout={handleLogout} placement="bottom">
+          <UserIcon />
+          {t("nav.profile")}
+        </ProfileMenu>
       </BottomNav>
     </NotificationsProvider>
+  )
+}
+
+// Editor met laadtekst; key zorgt dat "nieuw" en "bewerken" elk een eigen, lege editor krijgen
+function StoryEditorRoute({ session, isAdmin }) {
+  const { t } = useT()
+  const { pathname } = useLocation()
+  return (
+    <Suspense fallback={<PageContainer><StatusText>{t("common.loading")}</StatusText></PageContainer>}>
+      <StoryEditor key={pathname} session={session} isAdmin={isAdmin} />
+    </Suspense>
   )
 }

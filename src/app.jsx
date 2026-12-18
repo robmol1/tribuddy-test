@@ -10,6 +10,7 @@ import HelpPage from "./components/HelpPage"
 import ScrollToTop from "./components/ScrollToTop"
 import DeletedAccount from "./components/DeletedAccount"
 import { MasterDataProvider } from "./masterData"
+import PublicStoryPage from "./components/stories/PublicStoryPage"
 
 export default function App() {
   // undefined = sessie wordt nog opgehaald, null = niet ingelogd
@@ -83,6 +84,16 @@ export default function App() {
               <>
                 <LandingTopBar anchors={false} />
                 <main><HelpPage session={null} /></main>
+                <LandingFooter anchors={false} />
+              </>
+            }
+          />
+          <Route
+            path="/stories/:id"
+            element={
+              <>
+                <LandingTopBar anchors={false} />
+                <main className="py-8"><PublicStoryPage /></main>
                 <LandingFooter anchors={false} />
               </>
             }

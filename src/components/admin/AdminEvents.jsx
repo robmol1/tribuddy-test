@@ -7,6 +7,7 @@ import { useT } from "../../i18n/LanguageProvider"
 import { useMasterData } from "../../masterData"
 import { distanceGroups as buildDistanceGroups } from "../../distanceCategories"
 import { EVENT_STATUSES, eventLocation, isPast, safeWebsite } from "../../events"
+import AdminEventsImport from "./AdminEventsImport"
 
 // Tab Wedstrijden (punt 11c). Lezen, toevoegen en wijzigen via de toegangsregels voor beheerders
 // (admin-events.sql); verwijderen via admin_delete_event(); aantallen via admin_event_counts() (events-source.sql).
@@ -45,9 +46,11 @@ export default function AdminEvents() {
   const [statusFilter, setStatusFilter] = useState("all")
   const [showPast, setShowPast] = useState(false)
   const [editing, setEditing] = useState(null) // null = dicht, {} = nieuw, event = bewerken
+  const [importing, setImporting] = useState(false)
 
-  const load = useCallback(async () => {
-    setLoading(true)
+  // silent = zonder laadtekst, zodat een open popup (bijv. de import) blijft staan
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     const [eventsRes, countsRes] = await Promise.all([
       supabase
         .from("events")
@@ -86,7 +89,8 @@ export default function AdminEvents() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={() => setImporting(true)}>{t("admin.events.import.button")}</Button>
         <Button onClick={() => setEditing({})}>{t("admin.events.new")}</Button>
       </div>
 
@@ -150,6 +154,13 @@ export default function AdminEvents() {
         counts={editing?.id ? counts[editing.id] : null}
         onClose={() => setEditing(null)}
         onChanged={load}
+      />
+
+      <AdminEventsImport
+        open={importing}
+        events={events}
+        onClose={() => setImporting(false)}
+        onChanged={() => load(true)}
       />
     </div>
   )

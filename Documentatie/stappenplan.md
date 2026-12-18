@@ -2,7 +2,7 @@
 
 > **Dit bestand is leidend.** Omgezet op 2026-11-20 uit `Stappen_plan_wat_moet_er_in_zitten.docx`. Dat Word-bestand blijft ongewijzigd staan als origineel.
 >
-> **Stand van de status:** 2026-11-27
+> **Stand van de status:** 2026-12-18
 
 **Legenda status**
 
@@ -22,7 +22,7 @@ Onderstaande volgorde is ook een logische bouwvolgorde. Privacy en beveiliging n
 | 1 | Registreren en inloggen | Aanmelden via e-mail met verificatie; inloggen, uitloggen en dubbele accounts op hetzelfde e-mailadres voorkomen. Kies één loginmethode. | ✅ Inloggen met een e-mail-link (Supabase) |
 | 2 | Profiel aanmaken en wijzigen | Weergavenaam, woonplaats/regio, talen, ervaringsniveau en voorkeursafstand. Foto en korte bio optioneel. | ✅ Klaar 2026-11-27, inclusief de profielfoto (eigen uitsnede, zichtbaarheid volgt het profiel) |
 | 3 | Aangeven waarvoor je een buddy zoekt | Samen trainen, reizen of verblijf delen. Eenvoudige voorkeuren voor taal en geslacht. | ✅ Klaar 2026-11-20: talen als vaste lijst (een of meer kiezen), filter "Alleen wie een taal met mij deelt" en voorkeur voor het geslacht van je buddy |
-| 4 | Wedstrijden bekijken en zoeken | Wedstrijdlijst met naam, datum, plaats, land, afstand en link naar de organisator. Basisfilters op datum, locatie en afstand. | ✅ Filters op datum, locatie en afstand; afstandscategorieën staan in tabellen |
+| 4 | Wedstrijden bekijken en zoeken | Wedstrijdlijst met naam, datum, plaats, land, afstand en link naar de organisator. Basisfilters op datum, locatie en afstand. | ✅ Filters op datum, locatie en afstand; afstandscategorieën staan in tabellen. Aanvulling 2026-12-18: openbare kalender op de landingspagina met aantal deelnemers, getest 2026-12-18 |
 | 5 | Eigen wedstrijden selecteren | ‘Ik doe mee’, overzicht van eigen wedstrijden en per wedstrijd aangeven of je een buddy zoekt. Meerdere wedstrijden mogen selecteren. | ✅ Overzicht ‘Mijn wedstrijden’ op Home, met buddy-schakelaar |
 | 6 | Buddy’s voor dezelfde wedstrijd bekijken | Alleen beschikbare en toegestane profielen tonen; profiel openen en filteren op bijvoorbeeld taal en buddydoel. Een duidelijke melding als er nog niemand is. | ✅ Profiel in een popup; filters op taal, buddydoel, niveau en geslacht |
 | 7 | Buddyverzoek sturen en beantwoorden | Verzoek versturen, accepteren of afwijzen; status van verzoeken bekijken en een verbinding verbreken. | ✅ Versturen, accepteren, afwijzen, intrekken en verbreken getest |
@@ -102,6 +102,9 @@ De marktplaats wordt in het document ook als mogelijke vroege uitbreiding genoem
 | 49 | Platform voor clubs of organisatoren | — | ⏳ |
 | 50 | AVG: bewaartermijn verwijderde accounts | Accounts worden nu alleen gemarkeerd als verwijderd (`is_deleted`), zodat herstel mogelijk is. Vastleggen hoe lang die gegevens bewaard worden, en daarna definitief verwijderen of anonimiseren (ook chatberichten en matches). Het recht op vergetelheid regelen: een verzoek tot direct definitief verwijderen. Dit opnemen in de privacyverklaring. Aanvulling 2026-11-27: ook oude meldingen (tabel `notifications`) automatisch opruimen, bijvoorbeeld gelezen meldingen na een vaste termijn. | ⏳ (toegevoegd 2026-11-20) |
 | 51 | Schorsen/verwijderen tijdens een actieve sessie | Een schorsing of verwijdering werkt nu pas door als de app opnieuw laadt; tot dan kan de gebruiker de app nog gebruiken (voor anderen is hij wel al onzichtbaar). In de database schrijfacties van geschorste of verwijderde accounts tegenhouden (berichten, buddyverzoeken, aanmelden) en de app de markering af en toe opnieuw laten controleren. | ⏳ (toegevoegd 2026-11-27) |
+| 53 | Wedstrijden importeren uit CSV | In de beheertab Wedstrijden een lijst wedstrijden in één keer inlezen (bijv. de IRONMAN-kalender), met een voorbeeld vooraf en controle op fouten en dubbelen. Geïmporteerde wedstrijden krijgen de status Concept. | ✅ Klaar en getest 2026-12-18 met `001_IRONMAN_Events_Test4.csv` en `Tri-Buddy_Events_Complete.csv`; scripts `import-countries.sql`, `countries-all.sql` en `distance-categories-extra.sql` gedraaid (toegevoegd 2026-12-18) |
+| 54 | Verhalen | Leden schrijven eigen verhalen (Mijn verhalen) met een editor zoals in WordPress; een beheerder keurt ze goed voor publicatie. Uitgelichte verhalen verschijnen op de landingspagina. | ✅ Klaar en getest 2026-12-18 (stap 1–3 en het herstel van de omslagfoto). Open: de meldingen aan de auteur nog testen; dat wacht op de eigen mailserver (SMTP, accountgegevens volgen) vanwege de limiet op inlogmails (toegevoegd 2026-12-18) |
+| 55 | Persoonlijke homepage en navigatie | Dashboard-voorstel (`TriBuddy_dashboard_voorstel_Hans.pdf`): een persoonlijke homepage, de navigatie Home / Racebuddy / Kalender / Community en een profielmenu. Later een homepage die meegroeit (H3) en dashboard-modules (H4). | 🔧 H5 en H1 gebouwd 2026-12-18, nog testen. H3 en H4 volgen. Open vraag: dezelfde stijl ook op andere pagina's (na het testen) (toegevoegd 2026-12-18) |
 
 ## TBD — nog in te plannen
 
@@ -170,6 +173,22 @@ Per punt de besluiten die tijdens het bouwen zijn genomen, met datum. SQL-script
   - Script: `events-distance-categories.sql`.
 - De lijst toont alleen zichtbare wedstrijden (`is_visible = true`) met de status `published`, en sinds punt 11c ook `cancelled` (met het label "Geannuleerd").
 - Open: TRI HARD heeft nog geen categorie. (Opgelost bij 11c: "Mijn wedstrijden" toont geen concepten of onzichtbare wedstrijden meer, omdat de toegangsregels die alleen aan beheerders laten zien.)
+
+**Aanvulling 2026-12-18 — openbare kalender op de landingspagina**
+- Het blok "Vind je wedstrijd" op de landingspagina (vóór inloggen) toont nu echte wedstrijden. Eerst was het een vaste plaatshouder.
+- Inhoud:
+  - komende wedstrijden met de status `published` of `cancelled` die zichtbaar zijn (zelfde regels als de lijst na inloggen);
+  - per 10, met de knop "Toon meer";
+  - per wedstrijd: datum, naam, plaats en land, aantal TriBuddy deelnemers en de afstandscategorieën.
+- Zoeken op naam, plaats en land. De afstandskeuze heeft dezelfde categorieën als de lijst na inloggen, gegroepeerd per sport. De drie vaste opties (sprint / olympisch / half-heel) zijn vervallen.
+- Een klik op een wedstrijd gaat naar de inlogpagina, met de regel "Log in om deelnemers en buddy's te zien". Details en deelnemers blijven alleen voor ingelogde gebruikers.
+- Aantal deelnemers ("12 TriBuddy deelnemers"):
+  - via de functie `public_event_participant_counts()`, die alleen een aantal per wedstrijd teruggeeft (geen namen of profielen) en ook zonder inloggen werkt;
+  - het telt deelnemers waarvan het account niet verwijderd en niet geschorst is. Verborgen profielen tellen mee, omdat het aantal niet laat zien wie het zijn;
+  - ontbreekt de functie, dan toont de lijst geen aantallen.
+- De sectie laadt de gegevens zelf (wedstrijden, landen, afstandsgroepen en -categorieën), omdat de stamtabellen in de app alleen na inloggen geladen worden.
+- Let op: geïmporteerde wedstrijden (punt 53) staan op Concept en verschijnen pas na publiceren.
+- Script: `public-participant-counts.sql`.
 
 ### 5 — Eigen wedstrijden selecteren (2026-11-20)
 - Het overzicht "Mijn wedstrijden" staat op de Home-pagina, niet als aparte tab of menu-item.
@@ -357,3 +376,109 @@ Per punt de besluiten die tijdens het bouwen zijn genomen, met datum. SQL-script
 
 ### 50 — AVG: bewaartermijn verwijderde accounts (2026-11-20)
 - Toegevoegd als gevolg van de keuze voor een "zachte" verwijdering bij punt 10.
+
+### 53 — Wedstrijden importeren uit CSV (2026-12-18)
+- Knop "Importeren" in de beheertab Wedstrijden, naast "Nieuw event". Een popup (popup-standaard) met bestandskeuze, een voorbeeld en de knop "Importeer N" in de kopregel.
+- Bestandsformaat: CSV in plaats van Excel, zodat er geen extra pakket nodig is. In Excel: Opslaan als → CSV UTF-8 (gewone CSV met Windows-tekenset werkt ook). Scheidingsteken ; of , wordt vanzelf herkend.
+- Kolommen op naam in de kopregel: `name`, `type`, `event_date`, `distance`, `organizer`, `country`, `city`, `website`. Verplicht: `name`, `event_date`, `distance`. `type` wordt genegeerd, want de sport volgt uit de afstandscategorie.
+- Controle per regel:
+  - datum als JJJJ-MM-DD of D-M-JJJJ;
+  - afstand (hoofdletters en spaties maken niet uit):
+    - Super Sprint → `tri_supersprint`;
+    - Sprint → `tri_sprint`;
+    - 1/8 → `tri_eighth` (nieuw);
+    - ¼ of 1/4 of Kwart → `tri_quarter` (nieuw);
+    - OD of Olympic → `tri_olympic`;
+    - 100 distance → `tri_100` (nieuw);
+    - Half of Middle → `tri_middle`;
+    - Full of 140.6 → `tri_full`.
+
+    Het tekstveld Afstand krijgt de waarde uit het bestand;
+  - land op code, Engelse of Nederlandse naam uit de stamtabel `countries`;
+  - website alleen http(s).
+
+  Regels met een fout worden niet geïmporteerd en staan met regelnummer en reden in het voorbeeld.
+- Dubbelen: een wedstrijd met dezelfde naam en datum als een wedstrijd in de database wordt overgeslagen. Bijwerken van bestaande wedstrijden is bewust niet gekozen.
+- Meerdere afstanden: staat dezelfde naam en datum in het bestand op meerdere regels met een andere afstand (bijv. Challenge Almere-Amsterdam: Full en Half), dan wordt dat één wedstrijd met al die afstandscategorieën. Het tekstveld wordt dan bijvoorbeeld "Full, Half" en de overige velden komen van de eerste regel. Een regel met dezelfde naam, datum én afstand telt als dubbel.
+- Nieuwe wedstrijden: status Concept (`draft`), zichtbaar, `source = 'import'` (in de lijst "bron: import"), zonder `external_id`.
+- Mislukt het koppelen van de afstandscategorieën nadat de wedstrijden zijn opgeslagen, dan blijven die wedstrijden zonder categorie staan; de melding zegt dat ze per wedstrijd aangevuld moeten worden.
+- Landen: de stamtabel had alleen Europese landen.
+  - Eerst voegde `import-countries.sql` de 29 landen buiten Europa uit de IRONMAN-lijst toe. Daarna zijn IL, AE en UZ met de hand toegevoegd via Stamtabellen.
+  - Gekozen is daarna voor alle landen: `countries-all.sql` zet alle 249 ISO-landen in de stamtabel (namen uit Unicode CLDR). Bestaande landen blijven ongewijzigd. Nadeel: de landenlijst in het profiel wordt lang; het landfilter bij wedstrijden toont alleen landen met wedstrijden.
+- Afstanden: 1/8 en Kwart zijn eigen categorieën geworden. Daarom zijn de namen "Sprint (1/8)" en "Olympisch (1/4)" ingekort tot "Sprint" en "Olympisch". Nieuw is ook 100 afstand.
+  - Volgorde: Supersprint · 1/8 · Sprint · Kwart · Olympisch · 100 afstand · Middenafstand · Hele afstand.
+- Scripts: `import-countries.sql`, `countries-all.sql`, `distance-categories-extra.sql`.
+
+### 54 — Verhalen (2026-12-18)
+- Aanleiding: de landingspagina heeft een blok "Verhalen" met links die nog nergens heen gingen. Gekozen is een eigen module, in de stijl van WordPress.
+- Keuzes van de gebruiker:
+  - **Iedereen schrijft:** elk ingelogd lid heeft "Mijn verhalen". Beheerders kunnen alle verhalen bewerken, verwijderen en uitlichten.
+  - **Goedkeuring vooraf:** concept → ingediend → gepubliceerd, of afgewezen met een toelichting. Een auteur kan zelf niet publiceren; dat bewaakt een trigger in de database. Bewerkt een auteur een gepubliceerd verhaal, dan gaat het terug naar ingediend en staat het offline tot een beheerder het opnieuw goedkeurt.
+  - **Editor:** TipTap v3 (`@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, versie 3.35.2). Een eigen, eenvoudige knoppenbalk en geen Markdown-editor. Knoppen: kop, tussenkop, vet, cursief, onderstrepen, opsomming, genummerde lijst, citaat, link, scheidingslijn, ongedaan maken en opnieuw.
+  - **Eén omslagfoto per verhaal.** Uitgelichte verhalen zijn openbaar (landingspagina); alle andere gepubliceerde verhalen alleen voor ingelogde leden.
+- Veiligheid:
+  - De inhoud wordt opgeslagen als TipTap-JSON, niet als HTML.
+  - Bij het lezen zet `StoryContent.jsx` alleen bekende onderdelen om naar de weergave, zonder HTML in te voegen. Links mogen alleen http(s) of mailto zijn en openen in een nieuw tabblad (`noopener noreferrer nofollow`).
+  - De database controleert titel (max. 150), intro (max. 300) en de grootte van de inhoud (max. 200 kB).
+- Laadtijd: de editor wordt pas geladen bij schrijven (een apart bestand), zodat de rest van de app en de landingspagina niet zwaarder worden.
+- Omslagfoto:
+  - in de browser verkleind tot max. 1600 px en opgeslagen als JPEG, zodat er geen EXIF-gegevens achterblijven;
+  - in de afgeschermde opslagmap `story-covers` (max. 2 MB), in de map van de auteur;
+  - lezen volgt de leesregels van het verhaal. Een vervangen foto wordt opgeruimd.
+- Lezen:
+  - je eigen verhalen en als beheerder alles;
+  - leden lezen alle gepubliceerde verhalen;
+  - bezoekers zonder account alleen gepubliceerde, uitgelichte verhalen;
+  - verhalen van verwijderde of geschorste accounts worden niet getoond.
+- De naam van de auteur komt uit `story_author_names()`, ook als het profiel verborgen is: de auteur heeft het verhaal zelf gedeeld. De profielfoto volgt wel de gewone zichtbaarheid van het profiel.
+- Schermen: menu-item Verhalen (`/stories`), een verhaal lezen (`/stories/:id`), Mijn verhalen (`/stories/mine`) en de editor (`/stories/new`, `/stories/:id/edit`).
+- Bouwvolgorde:
+  1. SQL, Mijn verhalen met de editor, en lezen. Klaar en getest 2026-12-18.
+  2. Beheertab Verhalen (goedkeuren, afwijzen met toelichting, uitlichten, bewerken en verwijderen) en meldingen aan de auteur bij goedkeuren en afwijzen. Gebouwd 2026-12-18:
+     - de tab Verhalen staat naast Wedstrijden. Het filter staat standaard op "Te beoordelen" (ingediend), met het aantal erbij;
+     - een popup per verhaal met een voorbeeld zoals lezers het zien. In de kopregel staat Publiceren (bij ingediend) of Uitlichten (bij gepubliceerd);
+     - afwijzen kan alleen met een toelichting voor de auteur. Een gepubliceerd verhaal kan zo ook offline worden gehaald (status afgewezen; uitlichten vervalt dan);
+     - bewerken gaat in dezelfde editor. Een beheerder die het verhaal van iemand anders bewerkt, ziet alleen "Opslaan", en de status blijft gelijk;
+     - verwijderen staat onderaan de popup. De auteur krijgt daarvan geen melding;
+     - meldingen: `notifications` heeft een kolom `story_id` gekregen en twee soorten, `story_published` en `story_rejected`. Ze worden aangemaakt door een trigger op `stories`, met als afzender TriBuddy. Een klik op een melding gaat naar het verhaal, of bij afwijzen naar de editor met de toelichting;
+     - meerdere verhalen tegelijk uitlichten mag; de landingspagina toont straks het nieuwste.
+     - Script: `stories-admin.sql`.
+  3. De uitgelichte kaart op de landingspagina en een openbare leespagina voor uitgelichte verhalen. Gebouwd 2026-12-18:
+     - de uitgelichte kaart toont het nieuwste gepubliceerde, uitgelichte verhaal: titel, intro en de omslagfoto als achtergrond (met een donkere laag voor de leesbaarheid). "Lees het uitgelichte verhaal" gaat naar de openbare leespagina;
+     - zonder uitgelicht verhaal blijft de vaste tekst staan, met een link naar inloggen;
+     - de twee kaarten "Ledenverhalen" met het slot blijven ongewijzigd;
+     - openbare leespagina `/stories/:id` voor bezoekers zonder account, met de topbar en footer van de landingspagina. Ze toont het verhaal, de naam van de auteur (zonder profielfoto) en een uitnodiging om lid te worden. Een verhaal dat niet uitgelicht is, geeft "alleen voor leden, log in om te lezen";
+     - "← Terug naar TriBuddy" gaat naar de sectie Verhalen op de landingspagina. Getest 2026-12-18.
+- Editor in Firefox (opgelost tijdens het testen van stap 1): opmaak en links kwamen soms op de verkeerde plek terecht. Drie aanpassingen:
+  - de knoppen nemen de focus niet meer over, zodat de selectie in de tekst blijft;
+  - een link wordt gezet op de selectie van het moment dat je op 🔗 klikte. Zonder selectie wordt een bestaande link aangepast, of wordt het adres als link ingevoegd;
+  - de editorinstellingen worden één keer gemaakt, in plaats van bij elke wijziging op de pagina.
+- Koppen (H2/H3) gelden altijd voor de hele alinea, net als in WordPress.
+- Meldingen testen zonder tweede account: in de Supabase SQL Editor de status van een eigen verhaal wijzigen (daar is niemand ingelogd, dus de trigger ziet het als een wijziging door een beheerder).
+- Bewust nog niet: afbeeldingen in de tekst, reacties of likes, een verhaal melden, en een taalkeuze per verhaal.
+- Herstel 2026-12-18: als bezoeker zonder account was de omslagfoto van een uitgelicht verhaal niet zichtbaar. De leesregel voor de opslagmap gold ook voor `anon`, maar riep `is_admin()` aan, en die functie mag `anon` niet uitvoeren. `stories-covers-fix.sql` splitst de regel: één voor ingelogde gebruikers (ongewijzigd) en één voor bezoekers, zonder `is_admin()`.
+- Scripts: `stories.sql`, `stories-admin.sql`, `stories-covers-fix.sql`.
+
+### 55 — Persoonlijke homepage en navigatie (dashboard-voorstel, 2026-12-18)
+- Bron: `Documentatie/TriBuddy_dashboard_voorstel_Hans.pdf`, een bespreekdocument voor Hans en Robin. Doel: de ingelogde omgeving wordt een persoonlijke homepage waar sporters graag terugkomen, in plaats van een verzameling functies.
+- Gekozen: nu hoofdstuk 5 (stijl, begroeting, profielmenu) en hoofdstuk 1 (eerste versie van de homepage). Gebouwd 2026-12-18, nog niet getest.
+- Navigatie:
+  - Home | Racebuddy | Kalender | Community. Kalender is de wedstrijdlijst (`/events`). Community is voorlopig Verhalen (`/stories`) en krijgt later ook de marktplaats (punt 29) en groepen (punten 14 en 26).
+  - Trainingsbuddy staat nog niet in het menu. Op Home staat een kaart met "Binnenkort" (punt 25 komt later).
+  - Profiel, Mijn verhalen, Hulp, Beheer (alleen beheerders) en Uitloggen staan in een menu onder het profielicoon. Op mobiel heeft de tabbalk Home, Racebuddy, Kalender, Community en Profiel, en Profiel opent hetzelfde menu.
+- Racebuddy (`/racebuddy`): een eigen pagina met Mijn wedstrijden (met de buddy-schakelaar) en Mijn buddy's over alle wedstrijden heen. De buddy's staan in drie groepen: verzoeken voor jou, buddy's en verstuurde verzoeken. Daarnaast een knop naar de Kalender.
+- Home:
+  - een begroeting die past bij het moment van de dag ("Goedemorgen, Robin!") met "Samen trainen. Samen naar de start. Samen over de finish.";
+  - kaarten Racebuddy en Trainingsbuddy (binnenkort);
+  - Mijn wedstrijden: aftellen naar je volgende wedstrijd;
+  - Mijn buddy's: tellers;
+  - "Profiel aanvullen", alleen als foto, woonplaats, land, talen of bio ontbreekt;
+  - de laatst toegevoegde wedstrijden;
+  - de nieuwste verhalen.
+
+  Elke kaart geeft een concrete vervolgstap als er nog niets is, zodat er geen lege vakken zijn.
+- Stijl: de Home is zo breed als de landingspagina (1240 px), met een lichtgrijze achtergrond en witte kaarten. Geen extra fotografie, alleen de omslagfoto's van verhalen (keuze van de gebruiker).
+- Open vraag, bewaard voor later: dezelfde stijl ook op de andere ingelogde pagina's? De gebruiker beoordeelt dat na het testen.
+- Vervolg:
+  - hoofdstuk 3, een homepage die meegroeit (andere inhoud voor een nieuwe gebruiker, een actieve gebruiker en een terugkerende wedstrijdsporter). "Sporters in de omgeving" vraagt een gestructureerde locatie (punt 25);
+  - hoofdstuk 4, de dashboard-modules: nieuwe wedstrijden, wedstrijdverslagen (verhalen), nieuwe leden (privacy uitwerken) en kennis & inspiratie (artikelen door beheerders). Community en Marketplace zijn eigen grote functies.
